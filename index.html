@@ -907,6 +907,7 @@ function loadStateAndInit() {
         state = data;
         if (!state.students) state.students = [];
         if (!state.seats) state.seats = { total: 150, allotments: {} };
+        if (!state.seats.allotments) state.seats.allotments = {};
         if (!state.paymentSettings) {
           state.paymentSettings = {
             upiId: DEFAULT_UPI,
@@ -923,6 +924,7 @@ function loadStateAndInit() {
             state = JSON.parse(localData);
             if (!state.students) state.students = [];
             if (!state.seats) state.seats = { total: 150, allotments: {} };
+            if (!state.seats.allotments) state.seats.allotments = {};
             if (!state.paymentSettings) {
               state.paymentSettings = {
                 upiId: DEFAULT_UPI,
@@ -967,6 +969,7 @@ function loadLocalStorageFallback() {
       state = JSON.parse(data);
       if (!state.students) state.students = [];
       if (!state.seats) state.seats = { total: 150, allotments: {} };
+      if (!state.seats.allotments) state.seats.allotments = {};
       if (!state.paymentSettings) {
         state.paymentSettings = {
           upiId: DEFAULT_UPI,
@@ -2910,6 +2913,7 @@ function importLocalStorageToFirebase() {
     state = parsed;
     if (!state.students) state.students = [];
     if (!state.seats) state.seats = { total: 150, allotments: {} };
+    if (!state.seats.allotments) state.seats.allotments = {};
     saveState();
     alert("Data successfully imported from browser to Cloud! Page reload hoga.");
     location.reload();
