@@ -1,0 +1,3344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Library – Crafted with ♥ by Kunal </title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<style>
+:root{--blue:#1e3a8a;--blue-mid:#2e56c8;--blue-light:#3b82f6;--gold:#f59e0b;--orange:#f97316;--teal:#0d9488;--cyan:#22d3ee;--green:#16a34a;--red:#dc2626;--purple:#7c3aed;--bg:#f0f4ff;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── LANDING / ROLE SELECT ── */
+.landing{position:fixed;inset:0;background:linear-gradient(135deg,#0a1628 0%,#0f2167 40%,#1d4ed8 100%);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;}
+.landing.hidden{display:none;}
+.landing-box{text-align:center;max-width:560px;width:100%;}
+.landing-logo svg{width:90px;height:90px;}
+.landing-title{font-family:'Barlow Condensed',sans-serif;font-size:48px;font-weight:900;color:#fff;letter-spacing:2px;margin:16px 0 4px;}
+.landing-sub{color:var(--cyan);font-size:13px;letter-spacing:3px;margin-bottom:40px;}
+.role-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.role-card{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);border-radius:18px;padding:28px 20px;cursor:pointer;transition:all .25s;text-align:center;}
+.role-card:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);transform:translateY(-3px);}
+.role-card.admin-card:hover{border-color:var(--gold);background:rgba(245,158,11,.12);}
+.role-card.student-card:hover{border-color:var(--cyan);background:rgba(34,211,238,.1);}
+.role-icon{font-size:42px;margin-bottom:12px;}
+.role-label{color:#fff;font-size:18px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;}
+.role-desc{color:rgba(255,255,255,.5);font-size:12px;margin-top:4px;}
+
+/* ── AUTH SCREENS ── */
+.auth-screen{position:fixed;inset:0;background:linear-gradient(135deg,#0a1628,#0f2167,#1d4ed8);z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;}
+.auth-screen.hidden{display:none;}
+.auth-box{background:#fff;border-radius:24px;padding:40px 36px;width:100%;max-width:440px;box-shadow:0 24px 64px rgba(0,0,0,.45);}
+.auth-box h2{font-family:'Barlow Condensed',sans-serif;font-size:26px;color:var(--blue);font-weight:900;margin:12px 0 4px;}
+.auth-box .sub{color:var(--muted);font-size:12px;margin-bottom:24px;}
+.auth-tabs{display:flex;gap:0;margin-bottom:24px;border-radius:10px;overflow:hidden;border:2px solid var(--border);}
+.auth-tab{flex:1;padding:10px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;background:#f8fafc;color:var(--muted);transition:all .2s;}
+.auth-tab.active{background:var(--blue);color:#fff;}
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.form-group label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.form-group input,.form-group select{padding:11px 14px;border:2px solid var(--border);border-radius:10px;font-size:14px;font-family:'Inter',sans-serif;transition:border-color .2s;background:#f8fafc;}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--blue-mid);background:#fff;}
+.auth-error{background:#fef2f2;border:1.5px solid #fca5a5;color:var(--red);font-size:12px;font-weight:600;padding:10px 14px;border-radius:8px;margin-bottom:12px;display:none;}
+.auth-error.show{display:block;}
+.auth-success{background:#f0fdf4;border:1.5px solid #86efac;color:#166534;font-size:12px;font-weight:600;padding:10px 14px;border-radius:8px;margin-bottom:12px;display:none;}
+.auth-success.show{display:block;}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.7);font-size:12px;font-weight:600;cursor:pointer;margin-top:16px;transition:color .2s;}
+.back-link:hover{color:#fff;}
+
+/* ── BUTTONS ── */
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-mid));color:#fff;border:none;padding:12px 26px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 12px rgba(30,58,138,.3);width:100%;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(30,58,138,.4);}
+.btn-secondary{background:#f1f5f9;color:var(--text);border:2px solid var(--border);padding:11px 20px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-secondary:hover{background:var(--border);}
+.btn-green{background:linear-gradient(135deg,#15803d,var(--green));color:#fff;border:none;padding:11px 20px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-orange{background:linear-gradient(135deg,#c2410c,var(--orange));color:#fff;border:none;padding:11px 20px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-purple{background:linear-gradient(135deg,#5b21b6,var(--purple));color:#fff;border:none;padding:11px 20px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-sm{padding:5px 11px;font-size:11px;border-radius:7px;font-weight:600;cursor:pointer;border:1px solid;}
+.btn-edit{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;}
+.btn-delete{background:#fff1f2;color:#be123c;border-color:#fecdd3;}
+.btn-id{background:#f0fdf4;color:#166534;border-color:#bbf7d0;}
+.btn-pay{background:#fdf4ff;color:#7e22ce;border-color:#e9d5ff;}
+.btn-seat{background:#fff7ed;color:#c2410c;border-color:#fed7aa;}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(135deg,#0f2167,#1e3a8a,#1d4ed8);box-shadow:0 4px 20px rgba(30,58,138,.4);position:sticky;top:0;z-index:100;display:none;}
+.header-inner{max-width:1400px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:10px 20px;flex-wrap:wrap;gap:8px;}
+.header-logo{display:flex;align-items:center;gap:12px;}
+.header-title{color:#fff;}
+.header-title h1{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;letter-spacing:1px;line-height:1;}
+.header-title p{font-size:10px;color:var(--cyan);letter-spacing:2px;margin-top:2px;}
+.header-nav{display:flex;gap:3px;flex-wrap:wrap;align-items:center;}
+.nav-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:11px;font-weight:600;transition:all .2s;}
+.nav-btn:hover,.nav-btn.active{background:var(--gold);border-color:var(--gold);color:#000;}
+.logout-btn{background:rgba(220,38,38,.2);border:1px solid rgba(220,38,38,.4);color:#fca5a5;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:11px;font-weight:600;transition:all .2s;}
+.logout-btn:hover{background:var(--red);color:#fff;border-color:var(--red);}
+.user-badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.role-pill-admin{background:var(--gold);color:#000;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;}
+.role-pill-student{background:var(--cyan);color:#0f2167;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;}
+
+/* ── MAIN ── */
+.main{max-width:1400px;margin:auto;padding:20px;display:none;}
+.section{display:none;}
+.section.active{display:block;}
+
+/* ── STATS ── */
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--card);border-radius:14px;padding:18px 20px;border-left:5px solid var(--blue);box-shadow:0 2px 12px rgba(0,0,0,.06);display:flex;align-items:center;gap:14px;}
+.stat-card:nth-child(2){border-color:var(--teal);}
+.stat-card:nth-child(3){border-color:var(--green);}
+.stat-card:nth-child(4){border-color:var(--orange);}
+.stat-icon{font-size:30px;}
+.stat-info label{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.stat-info span{display:block;font-size:26px;font-weight:800;color:var(--text);font-family:'Barlow Condensed',sans-serif;}
+
+/* ── CARD ── */
+.card{background:var(--card);border-radius:16px;padding:24px;box-shadow:0 2px 16px rgba(0,0,0,.07);margin-bottom:18px;}
+.card h2{font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--blue);margin-bottom:18px;font-weight:900;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-grid .full{grid-column:1/-1;}
+.form-actions{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;}
+
+/* ── TABLE ── */
+.table-wrap{background:var(--card);border-radius:16px;padding:22px;box-shadow:0 2px 16px rgba(0,0,0,.07);}
+.table-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.table-hdr h2{font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--blue);font-weight:900;}
+.search-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.search-bar input,.search-bar select{padding:8px 11px;border:2px solid var(--border);border-radius:9px;font-size:12px;font-family:'Inter',sans-serif;}
+.search-bar input:focus,.search-bar select:focus{outline:none;border-color:var(--blue-mid);}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:linear-gradient(135deg,#0f2167,#1e3a8a);}
+thead th{color:#fff;padding:10px 12px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+thead th:first-child{border-radius:8px 0 0 8px;}
+thead th:last-child{border-radius:0 8px 8px 0;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+tbody tr:hover{background:#f0f4ff;}
+tbody tr.row-expired{background:#fff1f2!important;}
+tbody tr.row-soon{background:#fefce8!important;}
+tbody td{padding:10px 12px;font-size:12px;}
+.badge{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;display:inline-block;}
+.shift-half{background:#fef3c7;color:#92400e;}
+.shift-full{background:#dbeafe;color:#1e40af;}
+.fee-paid{background:#dcfce7;color:#166534;}
+.fee-pending{background:#fee2e2;color:#991b1b;cursor:pointer;}
+.valid-expired{color:var(--red);font-weight:800;}
+.valid-soon{color:#d97706;font-weight:700;}
+.valid-ok{color:var(--green);font-weight:600;}
+.seat-badge{background:#fdf4ff;color:#7e22ce;border:1px solid #e9d5ff;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;}
+.seat-none{background:#f1f5f9;color:var(--muted);border:1px dashed var(--border);padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;}
+.action-btns{display:flex;gap:4px;flex-wrap:wrap;}
+.empty-state{text-align:center;padding:50px;color:var(--muted);}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:2000;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:20px;overflow-y:auto;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:20px;padding:26px;max-width:520px;width:95%;margin:auto;}
+.modal h3{font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--blue);margin-bottom:14px;}
+.modal-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+
+/* ── ID CARD ── */
+.id-card{width:330px;border-radius:16px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.2);background:#fff;margin:0 auto;}
+.id-card-header{background:linear-gradient(135deg,#0f2167,#1e3a8a,#1d4ed8);padding:14px 18px;display:flex;align-items:center;gap:12px;}
+.id-card-header-text h4{color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:900;line-height:1;}
+.id-card-header-text p{color:var(--cyan);font-size:9px;letter-spacing:2px;margin-top:2px;}
+.id-card-body{padding:14px 18px;}
+.id-photo-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;}
+.id-photo{width:68px;height:78px;background:#e0e7ff;border-radius:8px;border:3px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.id-num{font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:900;color:var(--blue);}
+.id-name{font-size:14px;font-weight:700;margin-top:2px;}
+.id-fields{display:flex;flex-direction:column;gap:4px;}
+.id-field{display:flex;gap:8px;font-size:10px;}
+.id-field-lbl{color:var(--muted);font-weight:600;min-width:76px;}
+.id-field-val{font-weight:700;}
+.id-stripe{background:linear-gradient(90deg,var(--gold),var(--orange));height:5px;}
+.id-footer{background:#f8fafc;padding:8px 18px;display:flex;justify-content:space-between;align-items:center;}
+.sig-line{border-top:1.5px solid #333;width:80px;margin-top:4px;}
+.sig-lbl{font-size:8px;color:var(--muted);text-align:center;}
+
+/* ── QR ── */
+.qr-section{background:linear-gradient(135deg,#f5f3ff,#ede9fe);border:2px solid #c4b5fd;border-radius:16px;padding:22px;margin-bottom:18px;}
+.qr-section h3{font-family:'Barlow Condensed',sans-serif;font-size:20px;color:#6d28d9;font-weight:900;margin-bottom:14px;}
+.qr-grid{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;}
+#qrCodeBox{background:#fff;padding:11px;border-radius:12px;border:2px solid #c4b5fd;display:inline-block;}
+.qr-upi{font-size:12px;font-weight:700;color:#5b21b6;background:#ede9fe;padding:7px 12px;border-radius:8px;font-family:monospace;margin-top:6px;}
+.upload-zone{border:2px dashed #c4b5fd;border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all .2s;background:#faf5ff;}
+.upload-zone:hover{border-color:#7c3aed;background:#f5f3ff;}
+
+/* ── FEE TRACKING ── */
+.fee-month-card{background:#fff;border-radius:12px;padding:12px 16px;border:2px solid var(--border);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.month-paid{background:#dcfce7;color:#166534;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;}
+.month-pending{background:#fee2e2;color:#991b1b;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;}
+
+/* ── ALERTS ── */
+.alert-banner{background:#fef2f2;border:2px solid #fca5a5;border-radius:12px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;}
+.alert-banner.warn{background:#fffbeb;border-color:#fcd34d;}
+
+/* ── SEAT MAP ── */
+.seat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;padding:16px 0;}
+.seat-btn{width:64px;height:64px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s;border:2px solid;}
+.seat-free{background:#f0fdf4;border-color:#86efac;color:#166534;}
+.seat-free:hover{background:#dcfce7;border-color:var(--green);}
+.seat-taken{background:#fee2e2;border-color:#fca5a5;color:#991b1b;cursor:not-allowed;}
+.seat-taken-full{background:#dbeafe;border-color:#93c5fd;color:#1e40af;cursor:not-allowed;}
+.seat-taken-half{background:#ffedd5;border-color:#fdba74;color:#9a3412;cursor:not-allowed;}
+.seat-mine{background:#ede9fe;border-color:#a78bfa;color:#5b21b6;}
+.seat-num{font-size:18px;font-weight:900;}
+.seat-name{font-size:8px;font-weight:600;text-align:center;line-height:1.2;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ── STUDENT DASHBOARD ── */
+.student-profile-card{background:linear-gradient(135deg,#0f2167,#1e3a8a,#1d4ed8);border-radius:20px;padding:28px;color:#fff;margin-bottom:18px;display:flex;gap:24px;align-items:center;flex-wrap:wrap;}
+.student-avatar{width:80px;height:80px;background:rgba(255,255,255,.15);border-radius:50%;border:3px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;}
+.student-info h2{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;line-height:1;}
+.student-info p{color:var(--cyan);font-size:13px;margin-top:4px;}
+.student-meta{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;}
+.meta-chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;}
+.meta-chip.expired{background:rgba(220,38,38,.3);border-color:rgba(220,38,38,.5);}
+.meta-chip.soon{background:rgba(245,158,11,.3);border-color:rgba(245,158,11,.5);}
+
+/* ── ABOUT ── */
+.about-card{background:linear-gradient(135deg,#0f2167,#1e3a8a);border-radius:20px;padding:40px;text-align:center;color:#fff;}
+.about-card h2{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;}
+.about-card .tagline{color:var(--gold);font-size:16px;margin:6px 0 20px;letter-spacing:2px;}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px;text-align:left;}
+.about-item{background:rgba(255,255,255,.08);border-radius:10px;padding:14px 18px;}
+.about-item label{font-size:10px;color:var(--cyan);font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.about-item p{font-size:14px;font-weight:600;margin-top:3px;}
+
+/* ── BACKUP ── */
+.backup-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.backup-box{border:2px solid var(--border);border-radius:12px;padding:20px;text-align:center;}
+.backup-box h4{font-size:15px;font-weight:700;margin-bottom:6px;}
+.backup-box p{font-size:11px;color:var(--muted);margin-bottom:14px;}
+.restore-drop{border:2px dashed var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;}
+.restore-drop:hover{border-color:var(--blue-mid);background:#f0f4ff;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translateY(100px);opacity:0;transition:all .3s;z-index:9999;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-left:4px solid var(--green);}
+.toast.error{border-left:4px solid var(--red);}
+
+/* ── ID PREVIEW ── */
+.id-preview-box{background:linear-gradient(135deg,#e0e7ff,#dbeafe);border-radius:10px;padding:12px 16px;border:2px dashed var(--blue-mid);display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.id-preview-box span{font-size:20px;font-weight:900;color:var(--blue);font-family:'Barlow Condensed',sans-serif;}
+
+/* ── ADMIN USERS TABLE ── */
+.pass-cell{font-family:monospace;font-size:12px;background:#f1f5f9;padding:3px 8px;border-radius:6px;letter-spacing:1px;}
+
+@media(max-width:768px){
+  .stats-bar{grid-template-columns:1fr 1fr;}
+  .form-grid{grid-template-columns:1fr;}
+  .form-grid .full{grid-column:1;}
+  .nav-btn{padding:6px 8px;font-size:10px;}
+  .about-grid,.qr-grid,.backup-grid{grid-template-columns:1fr;}
+  .role-cards{grid-template-columns:1fr 1fr;}
+  .student-profile-card{flex-direction:column;text-align:center;}
+  .landing-title{font-size:36px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ LANDING / ROLE SELECT ═══ -->
+<div class="landing" id="landingScreen">
+  <div class="landing-box">
+    <div class="landing-logo">
+      <svg width="90" height="90" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="75" rx="46" ry="10" fill="#22d3ee" opacity=".6"/>
+        <ellipse cx="50" cy="70" rx="40" ry="9" fill="#16a34a" opacity=".8"/>
+        <ellipse cx="50" cy="65" rx="34" ry="8" fill="#f59e0b"/>
+        <ellipse cx="50" cy="60" rx="28" ry="7" fill="#f97316"/>
+        <path d="M18 20 Q30 30 50 22 Q70 30 82 20 L82 48 Q70 38 50 46 Q30 38 18 48Z" fill="rgba(255,255,255,.95)"/>
+        <circle cx="50" cy="14" r="7" fill="rgba(255,255,255,.95)"/>
+        <path d="M50 22 Q38 32 35 44 L50 38 L65 44 Q62 32 50 22Z" fill="rgba(255,255,255,.95)"/>
+      </svg>
+    </div>
+    <div class="landing-title">NEXUS LIBRARY</div>
+    <div class="landing-sub">READ &middot; LEARN &middot; RISE &middot; THE SELF STUDY POINT</div>
+    <div class="role-cards">
+      <div class="role-card admin-card" onclick="showAuthScreen('admin')">
+        <div class="role-icon">&#128081;</div>
+        <div class="role-label">ADMIN</div>
+        <div class="role-desc">Manage students, seats & fees</div>
+      </div>
+      <div class="role-card student-card" onclick="showAuthScreen('student')">
+        <div class="role-icon">&#127891;</div>
+        <div class="role-label">STUDENT</div>
+        <div class="role-desc">View profile, pay fees & more</div>
+      </div>
+    </div>
+    <div style="color:rgba(255,255,255,.35);font-size:11px;">Crafted with ❤️ by Kunal Pandey</div>
+  </div>
+</div>
+
+<!-- ═══ ADMIN LOGIN ═══ -->
+<div class="auth-screen hidden" id="adminAuthScreen">
+  <div style="width:100%;max-width:440px;">
+    <div class="auth-box">
+      <svg width="48" height="48" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="75" rx="46" ry="10" fill="#22d3ee" opacity=".6"/>
+        <ellipse cx="50" cy="70" rx="40" ry="9" fill="#16a34a" opacity=".8"/>
+        <ellipse cx="50" cy="65" rx="34" ry="8" fill="#f59e0b"/>
+        <ellipse cx="50" cy="60" rx="28" ry="7" fill="#f97316"/>
+        <path d="M18 20 Q30 30 50 22 Q70 30 82 20 L82 48 Q70 38 50 46 Q30 38 18 48Z" fill="#1e3a8a"/>
+        <circle cx="50" cy="14" r="7" fill="#1e3a8a"/>
+      </svg>
+      <h2>&#128081; Admin Login</h2>
+      <div class="sub">NEXUS LIBRARY Management System</div>
+      <div class="auth-error" id="adminLoginError">&#10060; Invalid credentials</div>
+      <div class="form-group"><label>Username</label><input id="adminUser" type="text" placeholder="VIVEKNEXUS" autocomplete="off"></div>
+      <div class="form-group"><label>Password</label><input id="adminPass" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+      <button class="btn-primary" onclick="adminLogin()">&#128272; Login as Admin</button>
+    </div>
+    <div class="back-link" onclick="backToLanding()">&#8592; Back to Home</div>
+  </div>
+</div>
+
+<!-- ═══ STUDENT AUTH ═══ -->
+<div class="auth-screen hidden" id="studentAuthScreen">
+  <div style="width:100%;max-width:460px;">
+    <div class="auth-box">
+      <svg width="48" height="48" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="75" rx="46" ry="10" fill="#22d3ee" opacity=".6"/>
+        <ellipse cx="50" cy="70" rx="40" ry="9" fill="#16a34a" opacity=".8"/>
+        <ellipse cx="50" cy="65" rx="34" ry="8" fill="#f59e0b"/>
+        <ellipse cx="50" cy="60" rx="28" ry="7" fill="#f97316"/>
+        <path d="M18 20 Q30 30 50 22 Q70 30 82 20 L82 48 Q70 38 50 46 Q30 38 18 48Z" fill="#1e3a8a"/>
+        <circle cx="50" cy="14" r="7" fill="#1e3a8a"/>
+      </svg>
+      <h2>&#127891; Student Portal</h2>
+      <div class="sub">NEXUS LIBRARY &mdash; Student Access</div>
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login" onclick="switchStudentTab('login')">Login</div>
+        <div class="auth-tab" id="tab-register" onclick="switchStudentTab('register')">New Registration</div>
+      </div>
+
+      <!-- STUDENT LOGIN -->
+      <div id="studentLoginForm">
+        <div class="auth-error" id="studentLoginError">&#10060; Invalid ID or password</div>
+        <div class="form-group"><label>Student ID or Mobile Number</label><input id="sLoginId" type="text" placeholder="NEXUS001 or 9876543210" autocomplete="off"></div>
+        <div class="form-group"><label>Password</label><input id="sLoginPass" type="password" placeholder="Your password" onkeydown="if(event.key==='Enter')studentLogin()"></div>
+        <button class="btn-primary" onclick="studentLogin()">&#128272; Login</button>
+      </div>
+
+      <!-- STUDENT REGISTER -->
+      <div id="studentRegisterForm" style="display:none;">
+        <div class="auth-error" id="studentRegError">&#10060; Error</div>
+        <div class="auth-success" id="studentRegSuccess">&#9989; Registration successful! Please login.</div>
+        <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#166534;font-weight:600;">
+          &#128218; Nexus Library mein khud ko register karo. Student ID automatically assign hogi.
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label>Full Name *</label><input id="sRegName" type="text" placeholder="Apna pura naam daalo"></div>
+          <div class="form-group"><label>Father's Name *</label><input id="sRegFatherName" type="text" placeholder="Father's full name"></div>
+          <div class="form-group"><label>Mobile Number *</label><input id="sRegMobile" type="tel" placeholder="10-digit mobile" maxlength="10"></div>
+          <div class="form-group"><label>Alt. Mobile (Optional)</label><input id="sRegAltMobile" type="tel" placeholder="Optional mobile" maxlength="10"></div>
+          <div class="form-group">
+            <label>Shift *</label>
+            <select id="sRegShift">
+              <option value="Half">Half Shift (Rs. 500/mo)</option>
+              <option value="Full">Full Shift (Rs. 700/mo)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Join Date *</label><input id="sRegJoinDate" type="date"></div>
+          <div class="form-group"><label>Valid Upto *</label><input id="sRegValidUpto" type="date"></div>
+          <div class="form-group full"><label>Address *</label><input id="sRegAddress" type="text" placeholder="Apna complete address daalo"></div>
+          <div class="form-group"><label>Create Password *</label><input id="sRegPass" type="password" placeholder="Min 4 characters"></div>
+          <div class="form-group"><label>Confirm Password *</label><input id="sRegPass2" type="password" placeholder="Repeat password" onkeydown="if(event.key==='Enter')studentRegister()"></div>
+        </div>
+        <button class="btn-primary" onclick="studentRegister()" style="background:linear-gradient(135deg,#0d9488,#0f766e);">&#128221; Create Account</button>
+      </div>
+    </div>
+    <div class="back-link" onclick="backToLanding()">&#8592; Back to Home</div>
+  </div>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+<!-- ID CARD MODAL -->
+<div class="modal-overlay" id="idModal">
+  <div class="modal" style="max-width:390px;">
+    <h3>&#128251; Student ID Card</h3>
+    <div id="idCardContainer"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="printCard()" style="width:auto;">&#128424;&#65039; Print / PDF</button>
+      <button class="btn-secondary" onclick="closeModal('idModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>&#9999;&#65039; Edit Student</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Name</label><input id="edit-name" type="text"></div>
+      <div class="form-group"><label>Father's Name</label><input id="edit-father" type="text"></div>
+      <div class="form-group"><label>Mobile</label><input id="edit-mobile" type="tel"></div>
+      <div class="form-group"><label>Shift</label>
+        <select id="edit-shift"><option value="Half">Half Shift - Rs.500</option><option value="Full">Full Shift - Rs.700</option></select>
+      </div>
+      <div class="form-group"><label>Fee Status</label>
+        <select id="edit-fee"><option value="Paid">Paid</option><option value="Pending">Pending</option></select>
+      </div>
+      <div class="form-group"><label>Valid Upto</label><input id="edit-valid" type="date"></div>
+      <div class="form-group">
+        <label>Profile Photo</label>
+        <input type="file" id="edit-photo" accept="image/*" onchange="previewEditPhoto(event)" style="padding:8px;background:#f8fafc;border:2px solid var(--border);border-radius:10px;">
+        <div id="editPhotoPreview"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveEdit()" style="width:auto;">&#128190; Save</button>
+      <button class="btn-secondary" onclick="closeModal('editModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- SEAT ALLOT MODAL -->
+<div class="modal-overlay" id="seatModal">
+  <div class="modal" style="max-width:600px;">
+    <h3>&#128218; Seat Allotment</h3>
+    <div id="seatModalContent"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('seatModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREENSHOT MODAL -->
+<div class="modal-overlay" id="screenshotModal">
+  <div class="modal" style="max-width:620px;">
+    <h3>&#128248; Payment Screenshot</h3>
+    <div style="text-align:center;">
+      <img id="modalScreenshot" src="" style="max-width:100%;max-height:400px;border-radius:10px;border:2px solid var(--border);">
+      <p id="screenshotMeta" style="margin-top:8px;font-size:12px;color:var(--muted);"></p>
+    </div>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('screenshotModal')">Close</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══ HEADER ═══ -->
+<header class="header" id="mainHeader">
+  <div class="header-inner">
+    <div class="header-logo">
+      <svg width="44" height="44" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="75" rx="46" ry="10" fill="#22d3ee" opacity=".6"/>
+        <ellipse cx="50" cy="70" rx="40" ry="9" fill="#16a34a" opacity=".8"/>
+        <ellipse cx="50" cy="65" rx="34" ry="8" fill="#f59e0b"/>
+        <ellipse cx="50" cy="60" rx="28" ry="7" fill="#f97316"/>
+        <path d="M18 20 Q30 30 50 22 Q70 30 82 20 L82 48 Q70 38 50 46 Q30 38 18 48Z" fill="rgba(255,255,255,.95)"/>
+        <circle cx="50" cy="14" r="7" fill="rgba(255,255,255,.95)"/>
+        <path d="M50 22 Q38 32 35 44 L50 38 L65 44 Q62 32 50 22Z" fill="rgba(255,255,255,.95)"/>
+      </svg>
+      <div class="header-title"><h1>NEXUS LIBRARY</h1><p>READ &middot; LEARN &middot; RISE</p></div>
+    </div>
+    <nav class="header-nav" id="adminNav" style="display:none;">
+      <button class="nav-btn active" onclick="showSection('dashboard',this)">&#128202; Dashboard</button>
+      <button class="nav-btn" onclick="showSection('register',this)">&#10133; Register</button>
+      <button class="nav-btn" onclick="showSection('students',this)">&#128101; Students</button>
+      <button class="nav-btn" onclick="showSection('seats',this)">&#128218; Seats</button>
+      <button class="nav-btn" onclick="showSection('payment',this)">&#128179; Payment</button>
+      <button class="nav-btn" onclick="showSection('fees',this)">&#128197; Fee Track</button>
+      <button class="nav-btn" onclick="showSection('usermgmt',this)">&#128100; Users</button>
+      <button class="nav-btn" onclick="showSection('backup',this)">&#128190; Backup</button>
+      <button class="nav-btn" onclick="showSection('about',this)">&#8505;&#65039; About</button>
+    </nav>
+    <nav class="header-nav" id="studentNav" style="display:none;">
+      <button class="nav-btn active" onclick="showSection('studentHome',this)">&#127968; My Profile</button>
+      <button class="nav-btn" onclick="showSection('studentSeat',this)">&#128218; My Seat</button>
+      <button class="nav-btn" onclick="showSection('studentFees',this)">&#128179; My Fees</button>
+      <button class="nav-btn" onclick="showSection('studentPay',this)">&#128242; Pay Now</button>
+    </nav>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="user-badge" id="userBadge"></div>
+      <button class="logout-btn" onclick="doLogout()">&#128682; Logout</button>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main" id="mainContent">
+
+  <!-- ── ADMIN SECTIONS ── -->
+
+  <!-- DASHBOARD -->
+  <div class="section active" id="section-dashboard">
+    <div id="expiryAlerts"></div>
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-icon">&#128101;</div><div class="stat-info"><label>Total Students</label><span id="statTotal">0</span></div></div>
+      <div class="stat-card"><div class="stat-icon">&#9728;&#65039;</div><div class="stat-info"><label>Half Shift</label><span id="statHalf">0</span></div></div>
+      <div class="stat-card"><div class="stat-icon">&#127765;</div><div class="stat-info"><label>Full Shift</label><span id="statFull">0</span></div></div>
+      <div class="stat-card"><div class="stat-icon">&#128176;</div><div class="stat-info"><label>Fees Collected</label><span id="statFees">Rs.0</span></div></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-hdr">
+        <h2>&#128203; Recent Registrations</h2>
+        <button class="btn-primary" style="width:auto;" onclick="gotoSection('register')">&#10133; Add Student</button>
+      </div>
+      <div id="dashTable"></div>
+    </div>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="section" id="section-register">
+    <div class="card">
+      <h2>&#128221; Student Registration</h2>
+      <div class="id-preview-box"><div>&#128251;</div><div><p style="font-size:11px;color:var(--muted);">Auto-generated ID</p><span id="nextIdPreview">NEXUS001</span></div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Student Name *</label><input id="reg-name" type="text" placeholder="Full name"></div>
+        <div class="form-group"><label>Father's Name *</label><input id="reg-father" type="text" placeholder="Father's full name"></div>
+        <div class="form-group"><label>Mobile Number *</label><input id="reg-mobile" type="tel" placeholder="10-digit mobile"></div>
+        <div class="form-group"><label>Alt. Mobile</label><input id="reg-alt" type="tel" placeholder="Optional"></div>
+        <div class="form-group"><label>Shift *</label>
+          <select id="reg-shift" onchange="updateFees()">
+            <option value="Half">Half Shift - Rs.500/month</option>
+            <option value="Full">Full Shift - Rs.700/month</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Join Date *</label><input id="reg-join" type="date"></div>
+        <div class="form-group"><label>Valid Upto *</label><input id="reg-valid" type="date"></div>
+        <div class="form-group"><label>Address</label><input id="reg-address" type="text" placeholder="Student address"></div>
+        <div class="form-group full">
+          <label>Fee Breakdown</label>
+          <div style="background:#f0f4ff;border-radius:10px;padding:14px;border:2px solid #e0e7ff;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Registration Fee</span><strong>Rs.100</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span id="shiftLabel">Half Shift (1 Month)</span><strong id="shiftAmt">Rs.500</strong></div>
+            <div style="display:flex;justify-content:space-between;border-top:2px solid #c7d2fe;padding-top:8px;"><strong>Total</strong><strong id="totalAmt" style="color:var(--blue);font-size:17px;">Rs.600</strong></div>
+          </div>
+        </div>
+        <div class="form-group"><label>Fee Status</label>
+          <select id="reg-fee"><option value="Paid">Paid</option><option value="Pending">Pending</option></select>
+        </div>
+        <div class="form-group">
+          <label>Payment Screenshot (optional)</label>
+          <input type="file" id="reg-screenshot" accept="image/*" onchange="previewRegShot(event)" style="padding:8px;background:#f8fafc;border:2px solid var(--border);border-radius:10px;">
+          <div id="regShotPreview"></div>
+        </div>
+        <div class="form-group">
+          <label>Profile Photo (optional)</label>
+          <input type="file" id="reg-photo" accept="image/*" onchange="previewRegPhoto(event)" style="padding:8px;background:#f8fafc;border:2px solid var(--border);border-radius:10px;">
+          <div id="regPhotoPreview"></div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" style="width:auto;" onclick="registerStudent()">&#9989; Register Student</button>
+        <button class="btn-secondary" onclick="clearRegForm()">&#128260; Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENTS -->
+  <div class="section" id="section-students">
+    <div class="table-wrap">
+      <div class="table-hdr">
+        <h2>&#128101; All Students</h2>
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="&#128269; Name / ID / Mobile" oninput="renderStudentsTable()">
+          <select id="filterShift" onchange="renderStudentsTable()"><option value="">All Shifts</option><option value="Half">Half</option><option value="Full">Full</option></select>
+          <select id="filterFee" onchange="renderStudentsTable()"><option value="">All Fee</option><option value="Paid">Paid</option><option value="Pending">Pending</option></select>
+          <select id="filterExpiry" onchange="renderStudentsTable()">
+            <option value="">All Status</option>
+            <option value="expired">&#128308; Expired</option>
+            <option value="soon">&#9888;&#65039; Soon</option>
+            <option value="active">&#9989; Active</option>
+          </select>
+        </div>
+      </div>
+      <div id="studentsTable"></div>
+    </div>
+  </div>
+
+  <!-- SEATS -->
+  <div class="section" id="section-seats">
+    <div class="card">
+      <h2>&#128218; Seat Management</h2>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><div style="width:16px;height:16px;background:#dcfce7;border:2px solid #86efac;border-radius:4px;"></div> Available</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><div style="width:16px;height:16px;background:#dbeafe;border:2px solid #93c5fd;border-radius:4px;"></div> Full Shift (Occupied)</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><div style="width:16px;height:16px;background:#ffedd5;border:2px solid #fdba74;border-radius:4px;"></div> Half Shift (Occupied)</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><div style="width:16px;height:16px;background:#ede9fe;border:2px solid #a78bfa;border-radius:4px;"></div> Selected Student</div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+          <span style="font-size:12px;font-weight:600;">Total Seats:</span>
+          <input id="totalSeatsInput" type="number" value="50" min="10" max="200" style="width:70px;padding:6px 8px;border:2px solid var(--border);border-radius:8px;font-size:13px;">
+          <button class="btn-primary" style="width:auto;padding:7px 14px;font-size:12px;" onclick="updateTotalSeats()">Update</button>
+        </div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <select id="seatStudentFilter" style="padding:9px 14px;border:2px solid var(--border);border-radius:10px;font-size:13px;min-width:220px;">
+          <option value="">-- Select Student to Allot Seat --</option>
+        </select>
+        <button class="btn-purple" style="margin-left:8px;" onclick="openSeatAllotModal()">&#128218; Allot / Change Seat</button>
+      </div>
+      <div id="adminSeatMap"></div>
+    </div>
+  </div>
+
+  <!-- PAYMENT -->
+  <div class="section" id="section-payment">
+    <div class="card">
+      <h2>&#128179; QR Code Payment</h2>
+      <div class="qr-section">
+        <h3>&#128242; Scan &amp; Pay Setup</h3>
+        <div class="qr-grid">
+          <div>
+            <div id="qrCodeBox" style="background:#fff; border:1px solid #ddd; padding:8px; border-radius:10px; display:inline-block; min-width:140px; min-height:140px; text-align:center; vertical-align:middle;"></div>
+            <p style="text-align:center;font-size:10px;color:var(--muted);margin-top:6px;">Current Payment QR</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;width:100%;">
+            <div style="display:grid; grid-template-columns:1fr; gap:10px;">
+              <div class="form-group">
+                <label>UPI ID (YBL/Paytm/PhonePe)</label>
+                <input id="upiInput" type="text" value="8294969292-2@ybl" style="padding:9px; font-size:12px;">
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end;">
+              <div class="form-group">
+                <label>Replace Merchant QR Image (optional)</label>
+                <input type="file" id="customQrFileInput" accept="image/*" onchange="previewAndSaveCustomQr(event)" style="padding:9px; font-size:11px; background:#f8fafc; border:2px solid var(--border); border-radius:8px;">
+              </div>
+              <div style="margin-bottom:14px;">
+                <button class="btn-primary" style="padding:10px 14px; font-size:12px; width:100%;" onclick="updateAdminUpiSettings()">💾 Save UPI Settings</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="background:#fff7ed;border:2px solid #fed7aa;border-radius:16px;padding:20px;">
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:19px;color:#c2410c;font-weight:900;margin-bottom:14px;">&#128248; Upload Payment Screenshot</h3>
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div class="form-group"><label>Select Student</label>
+            <select id="payStudent" onchange="updatePayInfo()"><option value="">-- Select Student --</option></select>
+          </div>
+          <div class="form-group"><label>Month</label>
+            <select id="payMonth">
+              <option>January</option><option>February</option><option>March</option><option>April</option>
+              <option>May</option><option>June</option><option>July</option><option>August</option>
+              <option>September</option><option>October</option><option>November</option><option>December</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Year</label><input id="payYear" type="number" value="2025" min="2020" max="2050"></div>
+          <div class="form-group"><label>Amount (Rs.)</label><input id="payAmount" type="number" placeholder="e.g. 500"></div>
+        </div>
+        <div class="upload-zone" onclick="document.getElementById('payScreenshotFile').click()">
+          <input type="file" id="payScreenshotFile" accept="image/*" style="display:none;" onchange="showPayShot(event)">
+          <div id="payUploadText"><div style="font-size:32px;margin-bottom:6px;">&#128228;</div><p style="font-weight:700;color:#7e22ce;font-size:13px;">Click to Upload Payment Screenshot</p><p style="font-size:11px;color:var(--muted);margin-top:3px;">JPG, PNG, WEBP</p></div>
+          <div id="payShotPreview"></div>
+        </div>
+        <div style="margin-top:12px;"><button class="btn-orange" onclick="savePaymentRecord()">&#128190; Save Payment Record</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEE TRACKING -->
+  <div class="section" id="section-fees">
+    <div class="card">
+      <h2>&#128197; Monthly Fee Tracking</h2>
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+        <select id="feeStudentFilter" onchange="renderFeeTracking()" style="padding:9px 12px;border:2px solid var(--border);border-radius:9px;font-size:13px;min-width:200px;"><option value="">-- All Students --</option></select>
+        <select id="feeYearFilter" onchange="renderFeeTracking()" style="padding:9px 12px;border:2px solid var(--border);border-radius:9px;font-size:13px;"><option value="2025">2025</option><option value="2026">2026</option><option value="2024">2024</option></select>
+      </div>
+      <div id="feeTrackingContent"></div>
+    </div>
+  </div>
+
+  <!-- USER MANAGEMENT (Admin sees all student accounts) -->
+  <div class="section" id="section-usermgmt">
+    <div class="table-wrap">
+      <div class="table-hdr">
+        <h2>&#128100; Student Accounts</h2>
+        <div style="font-size:12px;color:var(--muted);">All registered student portal accounts</div>
+      </div>
+      <div id="userMgmtTable"></div>
+    </div>
+  </div>
+
+  <!-- BACKUP -->
+  <div class="section" id="section-backup">
+    <div class="card">
+      <h2>&#128190; Backup &amp; Restore</h2>
+      <div class="backup-grid">
+        <div class="backup-box">
+          <div style="font-size:44px;margin-bottom:10px;">&#11015;&#65039;</div>
+          <h4>Export Backup</h4>
+          <p>JSON mein saara data download karo</p>
+          <button class="btn-green" onclick="exportData()">&#128229; Download JSON</button>
+          <div style="margin-top:8px;"><button class="btn-secondary" style="font-size:12px;padding:9px 14px;" onclick="exportCSV()">&#128202; Export CSV (Excel)</button></div>
+        </div>
+        <div class="backup-box">
+          <div style="font-size:44px;margin-bottom:10px;">&#11014;&#65039;</div>
+          <h4>Restore Backup</h4>
+          <p>JSON backup file import karo</p>
+          <div class="restore-drop" onclick="document.getElementById('restoreFile').click()">
+            <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="importData(event)">
+            <p style="font-weight:700;color:var(--blue);font-size:13px;">&#128194; Select JSON Backup</p>
+            <p style="font-size:11px;color:var(--muted);margin-top:3px;">Only .json accepted</p>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:16px;background:#fef2f2;border:2px solid #fca5a5;border-radius:10px;padding:12px;">
+        <p style="font-size:12px;font-weight:700;color:var(--red);">&#9888;&#65039; Warning: Restore se current data replace ho jayega.</p>
+      </div>
+      <div style="margin-top:16px;background:#f0fdf4;border:2px solid #bbf7d0;border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;text-align:left;">
+        <div style="flex:1; min-width:260px;">
+          <h4 style="font-size:14px;font-weight:700;color:#166534;margin-bottom:4px;">🔄 Browser Se Offline Data Restore Karein</h4>
+          <p style="font-size:11px;color:#15803d;line-height:1.4;margin:0;">Agar aapne kal offline data add kiya tha jo ab Firebase database connect hone ke baad nahi dikh raha hai, toh aap is browser ke offline data ko seedhe Cloud database par push kar sakte hain.</p>
+        </div>
+        <button class="btn-green" style="background:linear-gradient(135deg,#166534,#15803d); width:auto; padding:10px 16px; font-size:12px; font-weight:700; white-space:nowrap;" onclick="importLocalStorageToFirebase()">
+          🚀 Merge Browser Data to Cloud
+        </button>
+      </div>
+    </div>
+    <div class="card"><h2>&#128202; Data Summary</h2><div id="dataSummary"></div></div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="section" id="section-about">
+    <div class="about-card">
+      <svg width="70" height="70" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="75" rx="46" ry="10" fill="#22d3ee" opacity=".5"/>
+        <ellipse cx="50" cy="70" rx="40" ry="9" fill="#16a34a" opacity=".7"/>
+        <ellipse cx="50" cy="65" rx="34" ry="8" fill="#f59e0b"/>
+        <ellipse cx="50" cy="60" rx="28" ry="7" fill="#f97316"/>
+        <path d="M18 20 Q30 30 50 22 Q70 30 82 20 L82 48 Q70 38 50 46 Q30 38 18 48Z" fill="rgba(255,255,255,.9)"/>
+        <circle cx="50" cy="14" r="7" fill="rgba(255,255,255,.9)"/>
+        <path d="M50 22 Q38 32 35 44 L50 38 L65 44 Q62 32 50 22Z" fill="rgba(255,255,255,.9)"/>
+      </svg>
+      <h2>NEXUS LIBRARY</h2>
+      <p class="tagline">Read. Learn. Rise.</p>
+      <div class="about-grid">
+        <div class="about-item"><label>Owner</label><p>Vivek Raut</p></div>
+        <div class="about-item"><label>Contact</label><p>8294969292 / 8102477283</p></div>
+        <div class="about-item"><label>Address</label><p>Santhal Laghla More, Near Anupurna Hardware</p></div>
+        <div class="about-item"><label>Powered By</label><p>Maa Tara Engineering Solutions &amp; Puja Tent House</p></div>
+        <div class="about-item"><label>Half Shift</label><p>Rs.500 / month</p></div>
+        <div class="about-item"><label>Full Shift</label><p>Rs.700 / month</p></div>
+        <div class="about-item"><label>Registration Fee</label><p>Rs.100 (One Time)</p></div>
+        <div class="about-item"><label>System</label><p>Library Management System v3.0</p></div>
+        <div class="about-item"><label>Devloped By </label><p>© 2026 | Crafted with ♥ by Kunal</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STUDENT SECTIONS ── -->
+
+  <!-- STUDENT HOME / PROFILE -->
+  <div class="section" id="section-studentHome">
+    <div id="studentProfileCard"></div>
+    <div id="studentAlerts"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" id="studentQuickCards"></div>
+  </div>
+
+  <!-- STUDENT SEAT -->
+  <div class="section" id="section-studentSeat">
+    <div class="card">
+      <h2>&#128218; My Seat</h2>
+      <div id="studentSeatContent"></div>
+    </div>
+    <div class="card">
+      <h2>&#128218; Seat Map (View Only)</h2>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Green = Available &nbsp; Blue = Full Shift &nbsp; Orange = Half Shift &nbsp; Purple = Your Seat</p>
+      <div id="studentSeatMap"></div>
+    </div>
+  </div>
+
+  <!-- STUDENT FEES -->
+  <div class="section" id="section-studentFees">
+    <div class="card">
+      <h2>&#128197; My Fee History</h2>
+      <div style="margin-bottom:14px;">
+        <select id="studentFeeYear" onchange="renderStudentFees()" style="padding:9px 12px;border:2px solid var(--border);border-radius:9px;font-size:13px;">
+          <option value="2025">2025</option><option value="2026">2026</option><option value="2024">2024</option>
+        </select>
+      </div>
+      <div id="studentFeeContent"></div>
+    </div>
+  </div>
+
+  <!-- STUDENT PAY -->
+  <div class="section" id="section-studentPay">
+    <div class="card">
+      <h2>&#128242; Pay via UPI</h2>
+      <div class="qr-section">
+        <h3>&#128242; Pay Subscription Fees</h3>
+        <div class="qr-grid">
+          <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <div id="studentQrBox" style="background:#fff; border:1px solid #ddd; padding:8px; border-radius:10px; display:inline-block; min-width:140px; min-height:140px; text-align:center; vertical-align:middle;"></div>
+            <p style="font-size:10px;color:var(--muted);margin:0;">Scan this QR with any UPI App to Pay</p>
+            <button class="btn-sm btn-secondary" style="padding:6px 12px; font-size:11px; display:flex; align-items:center; gap:4px; margin-top:2px; width:auto;" onclick="downloadPaymentQR()">
+              📥 Download QR Code
+            </button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;width:100%;">
+            <div id="studentFeeInfo" style="background:#eff6ff;border:2px solid #bfdbfe;border-radius:10px;padding:12px;font-size:12px;font-weight:600;color:var(--blue);"></div>
+            
+            <div>
+              <button class="btn-primary" style="background:linear-gradient(135deg,var(--purple),var(--blue-mid)); color:#fff; border:none; padding:10px 16px; border-radius:10px; font-weight:700; font-size:12px; width:100%; display:flex; align-items:center; justify-content:center; gap:8px;" onclick="payDirectMobileUPI()">
+                📱 Pay Directly via GPay / PhonePe / Paytm
+              </button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; border:1.5px solid var(--border); padding:8px 12px; border-radius:8px;">
+                <div style="flex:1;">
+                  <label style="font-size:9px; font-weight:700; color:var(--muted); text-transform:uppercase; display:block; line-height:1.2;">UPI ID (Paytm/YBL/PhonePe)</label>
+                  <span style="font-size:11px; font-weight:700; font-family:monospace; color:var(--text);" id="studentPrimaryUpiText">8294969292-2@ybl</span>
+                </div>
+                <button class="btn-sm btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="copyUpiText('Primary')">📋 Copy</button>
+              </div>
+            </div>
+
+            <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:8px;padding:8px 12px;font-size:10px;color:#15803d;font-weight:600;text-align:center;">
+              &#9989; Scan QR or click button or copy UPI ID to pay.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="background:#fff7ed;border:2px solid #fed7aa;border-radius:14px;padding:18px;margin-top:4px;">
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:18px;color:#c2410c;font-weight:900;margin-bottom:12px;">&#128248; Upload Payment Screenshot</h3>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="form-group"><label>Month</label>
+            <select id="sPayMonth">
+              <option>January</option><option>February</option><option>March</option><option>April</option>
+              <option>May</option><option>June</option><option>July</option><option>August</option>
+              <option>September</option><option>October</option><option>November</option><option>December</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Year</label><input id="sPayYear" type="number" value="2025" min="2020" max="2050"></div>
+        </div>
+        <div class="upload-zone" onclick="document.getElementById('sPayFile').click()">
+          <input type="file" id="sPayFile" accept="image/*" style="display:none;" onchange="showSPayShot(event)">
+          <div id="sPayShotPreview"></div>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn-orange" onclick="studentSubmitPayment()">&#128190; Submit Payment Proof</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// Credentials and configuration from user
+const ADMIN_ACCOUNTS = [
+  { username: "nexus.vivek", pass: "nexus.vivek@123" },
+  { username: "KUNAL", pass: "00000000" }
+];
+const DEFAULT_UPI = "8294969292-2@ybl";
+const DEFAULT_UPI_SECONDARY = "";
+const WEB3FORMS_ACCESS_KEY = "YOUR_WEB3FORMS_ACCESS_KEY"; // Web3Forms.com access key for email notifications
+
+// Helper to convert 1-150 numbers to A1-A12, B1-B11, etc.
+function getSeatLabel(n) {
+  n = parseInt(n);
+  if (isNaN(n) || n <= 0) return "";
+  
+  // Custom seat counts per row: Row A (12), Row B (11), Row C (11), Row D (12), and others (11 each)
+  const rowSizes = [12, 11, 11, 12, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11]; 
+  const rowLetters = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"];
+  
+  let currentSum = 0;
+  for (let i = 0; i < rowSizes.length; i++) {
+    const size = rowSizes[i];
+    if (n <= currentSum + size) {
+      const col = n - currentSum;
+      const letter = rowLetters[i] || ("Z" + (i - rowLetters.length + 1));
+      return letter + col;
+    }
+    currentSum += size;
+  }
+  return "S" + n;
+}
+
+// Core State
+let state = {
+  students: [],
+  seats: {
+    total: 150, // Default increased to 150
+    allotments: {} // seatNum (string) -> studentId (string)
+  },
+  paymentSettings: {
+    upiId: DEFAULT_UPI,
+    upiIdSecondary: DEFAULT_UPI_SECONDARY,
+    qrType: "Static", // "Static" or "Dynamic"
+    customQrImage: ""
+  }
+};
+
+// Current Session State
+let currentUser = null; // { role: 'admin' } or student object
+
+// Firebase configuration (User will paste their project keys here)
+const firebaseConfig = {
+  apiKey: "AIzaSyAEP3Mq3-qavkGztz3tduQHGJ5bdr3dT78",
+  authDomain: "nexus-library-management.firebaseapp.com",
+  databaseURL: "https://nexus-library-management-default-rtdb.firebaseio.com",
+  projectId: "nexus-library-management",
+  storageBucket: "nexus-library-management.firebasestorage.app",
+  messagingSenderId: "97218944358",
+  appId: "1:97218944358:web:8a02bd82f2bc9b80a3bca7",
+  measurementId: "G-6QMD36MB3Y"
+};
+
+let isFirebaseActive = false;
+
+// Check if keys are active (user replaced placeholders)
+if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+  isFirebaseActive = true;
+}
+
+// Load state on startup
+function loadStateAndInit() {
+  if (isFirebaseActive) {
+    showToast("Connecting to Cloud Database...", "success");
+    
+    // Initialize Firebase Compat
+    firebase.initializeApp(firebaseConfig);
+    
+    // Setup Realtime Database listener
+    firebase.database().ref("library_data").on("value", (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        state = data;
+        if (!state.students) state.students = [];
+        if (!state.seats) state.seats = { total: 150, allotments: {} };
+        if (!state.paymentSettings) {
+          state.paymentSettings = {
+            upiId: DEFAULT_UPI,
+            upiIdSecondary: DEFAULT_UPI_SECONDARY,
+            qrType: "Static",
+            customQrImage: ""
+          };
+        }
+      } else {
+        // Database is empty, try to import existing LocalStorage data so user doesn't lose data!
+        const localData = localStorage.getItem("nexus_library_data");
+        if (localData) {
+          try {
+            state = JSON.parse(localData);
+            if (!state.students) state.students = [];
+            if (!state.seats) state.seats = { total: 150, allotments: {} };
+            if (!state.paymentSettings) {
+              state.paymentSettings = {
+                upiId: DEFAULT_UPI,
+                upiIdSecondary: DEFAULT_UPI_SECONDARY,
+                qrType: "Static",
+                customQrImage: ""
+              };
+            }
+            saveState(); // Upload/sync this local data to the empty Firebase
+            showToast("Imported existing offline data to Cloud!", "success");
+          } catch (e) {
+            seedMockData();
+          }
+        } else {
+          seedMockData();
+        }
+      }
+      
+      // Update session references
+      if (currentUser && currentUser.role !== 'admin') {
+        const freshUser = state.students.find(s => s.id === currentUser.id);
+        if (freshUser) currentUser = freshUser;
+      }
+      
+      // Refresh visible layout values dynamically
+      refreshActiveSection();
+    }, (error) => {
+      console.error("Firebase database read error: ", error);
+      showToast("Cloud connection error. Fallback mode active.", "error");
+      loadLocalStorageFallback();
+    });
+  } else {
+    // LocalStorage Fallback Mode
+    loadLocalStorageFallback();
+  }
+}
+
+function loadLocalStorageFallback() {
+  const data = localStorage.getItem("nexus_library_data");
+  if (data) {
+    try {
+      state = JSON.parse(data);
+      if (!state.students) state.students = [];
+      if (!state.seats) state.seats = { total: 150, allotments: {} };
+      if (!state.paymentSettings) {
+        state.paymentSettings = {
+          upiId: DEFAULT_UPI,
+          upiIdSecondary: DEFAULT_UPI_SECONDARY,
+          qrType: "Static",
+          customQrImage: ""
+        };
+      }
+    } catch (e) {
+      seedMockData();
+    }
+  } else {
+    seedMockData();
+  }
+}
+
+// Save to LocalStorage or Firebase
+function saveState() {
+  if (isFirebaseActive) {
+    firebase.database().ref("library_data").set(state).catch(err => {
+      console.error("Firebase database write error: ", err);
+      showToast("Cloud save failed! Local cache used.", "error");
+    });
+  } else {
+    localStorage.setItem("nexus_library_data", JSON.stringify(state));
+  }
+}
+
+function seedMockData() {
+  const today = new Date();
+  const formatOffsetDate = (days) => {
+    const d = new Date();
+    d.setDate(today.getDate() + days);
+    return d.toISOString().split('T')[0];
+  };
+
+  state.students = [
+    {
+      id: "NEXUS001",
+      name: "Amit Sharma",
+      fatherName: "Rajesh Sharma",
+      mobile: "9876543210",
+      altMobile: "9123456789",
+      shift: "Full",
+      joinDate: formatOffsetDate(-45),
+      validUpto: formatOffsetDate(15),
+      address: "Lakhia More, Deoghar",
+      feeStatus: "Paid",
+      screenshot: "",
+      photo: "",
+      password: "password",
+      seat: 12,
+      payments: [
+        { month: "May", year: 2026, amount: 800, date: formatOffsetDate(-45), status: "Paid" },
+        { month: "June", year: 2026, amount: 700, date: formatOffsetDate(-15), status: "Paid" }
+      ]
+    },
+    {
+      id: "NEXUS002",
+      name: "Priya Kumari",
+      fatherName: "Manoj Singh",
+      mobile: "8294969292",
+      altMobile: "",
+      shift: "Half",
+      joinDate: formatOffsetDate(-10),
+      validUpto: formatOffsetDate(20),
+      address: "Near Annapurna Hardware, Deoghar",
+      feeStatus: "Paid",
+      screenshot: "",
+      photo: "",
+      password: "password",
+      seat: 5,
+      payments: [
+        { month: "June", year: 2026, amount: 600, date: formatOffsetDate(-10), status: "Paid" }
+      ]
+    },
+    {
+      id: "NEXUS003",
+      name: "Rohan Verma",
+      fatherName: "Sanjay Verma",
+      mobile: "9988776655",
+      altMobile: "",
+      shift: "Half",
+      joinDate: formatOffsetDate(-60),
+      validUpto: formatOffsetDate(-30),
+      address: "Castairs Town, Deoghar",
+      feeStatus: "Pending",
+      screenshot: "",
+      photo: "",
+      password: "password",
+      seat: null,
+      payments: [
+        { month: "April", year: 2026, amount: 600, date: formatOffsetDate(-60), status: "Paid" }
+      ]
+    },
+    {
+      id: "NEXUS004",
+      name: "Vikram Gupta",
+      fatherName: "Gopal Gupta",
+      mobile: "8877665544",
+      altMobile: "",
+      shift: "Full",
+      joinDate: formatOffsetDate(-25),
+      validUpto: formatOffsetDate(5),
+      address: "Jasidih, Deoghar",
+      feeStatus: "Paid",
+      screenshot: "",
+      photo: "",
+      password: "password",
+      seat: 24,
+      payments: [
+        { month: "May", year: 2026, amount: 800, date: formatOffsetDate(-25), status: "Paid" }
+      ]
+    },
+    {
+      id: "NEXUS005",
+      name: "Karan Johar",
+      fatherName: "Hiroo Johar",
+      mobile: "7766554433",
+      altMobile: "",
+      shift: "Half",
+      joinDate: formatOffsetDate(-5),
+      validUpto: formatOffsetDate(25),
+      address: "Barmasia, Deoghar",
+      feeStatus: "Pending",
+      screenshot: "",
+      photo: "",
+      password: "password",
+      seat: 8,
+      payments: []
+    }
+  ];
+
+  state.seats = {
+    total: 150, // Capacity increased to 150
+    allotments: {
+      "12": "NEXUS001",
+      "5": "NEXUS002",
+      "24": "NEXUS004",
+      "8": "NEXUS005"
+    }
+  };
+
+  state.paymentSettings = {
+    upiId: DEFAULT_UPI,
+    upiIdSecondary: DEFAULT_UPI_SECONDARY,
+    qrType: "Static",
+    customQrImage: ""
+  };
+
+  saveState();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  loadStateAndInit();
+  initApp();
+});
+
+function initApp() {
+  currentUser = null;
+  document.getElementById("mainHeader").style.display = "none";
+  document.getElementById("mainContent").style.display = "none";
+  document.getElementById("landingScreen").classList.remove("hidden");
+  document.getElementById("adminAuthScreen").classList.add("hidden");
+  document.getElementById("studentAuthScreen").classList.add("hidden");
+  
+  document.getElementById("adminUser").value = "";
+  document.getElementById("adminPass").value = "";
+  document.getElementById("sLoginId").value = "";
+  document.getElementById("sLoginPass").value = "";
+  document.getElementById("sRegName").value = "";
+  document.getElementById("sRegMobile").value = "";
+  document.getElementById("sRegPass").value = "";
+  document.getElementById("sRegPass2").value = "";
+}
+
+function showAuthScreen(role) {
+  document.getElementById("landingScreen").classList.add("hidden");
+  if (role === 'admin') {
+    document.getElementById("adminAuthScreen").classList.remove("hidden");
+    document.getElementById("adminUser").focus();
+  } else {
+    document.getElementById("studentAuthScreen").classList.remove("hidden");
+    switchStudentTab('login');
+    document.getElementById("sLoginId").focus();
+  }
+}
+
+function backToLanding() {
+  document.getElementById("adminAuthScreen").classList.add("hidden");
+  document.getElementById("studentAuthScreen").classList.add("hidden");
+  document.getElementById("landingScreen").classList.remove("hidden");
+}
+
+function switchStudentTab(tab) {
+  if (tab === 'login') {
+    document.getElementById("tab-login").classList.add("active");
+    document.getElementById("tab-register").classList.remove("active");
+    document.getElementById("studentLoginForm").style.display = "block";
+    document.getElementById("studentRegisterForm").style.display = "none";
+    document.getElementById("studentLoginError").classList.remove("show");
+  } else {
+    document.getElementById("tab-login").classList.remove("active");
+    document.getElementById("tab-register").classList.add("active");
+    document.getElementById("studentLoginForm").style.display = "none";
+    document.getElementById("studentRegisterForm").style.display = "block";
+    document.getElementById("studentRegError").classList.remove("show");
+    document.getElementById("studentRegSuccess").classList.remove("show");
+
+    // Pre-populate default dates on register tab load
+    const today = new Date().toISOString().split('T')[0];
+    const valid = new Date();
+    valid.setDate(valid.getDate() + 30);
+    const validStr = valid.toISOString().split('T')[0];
+    document.getElementById("sRegJoinDate").value = today;
+    document.getElementById("sRegValidUpto").value = validStr;
+  }
+}
+
+function adminLogin() {
+  const user = document.getElementById("adminUser").value.trim();
+  const pass = document.getElementById("adminPass").value;
+  const errorDiv = document.getElementById("adminLoginError");
+
+  const adminAccount = ADMIN_ACCOUNTS.find(acc => acc.username.toLowerCase() === user.toLowerCase() && acc.pass === pass);
+
+  if (adminAccount) {
+    errorDiv.classList.remove("show");
+    currentUser = { role: "admin", username: adminAccount.username };
+    loginSuccess();
+  } else {
+    errorDiv.classList.add("show");
+  }
+}
+
+function studentLogin() {
+  const idOrMobile = document.getElementById("sLoginId").value.trim();
+  const pass = document.getElementById("sLoginPass").value;
+  const errorDiv = document.getElementById("studentLoginError");
+
+  const student = state.students.find(s => 
+    (s.id.toLowerCase() === idOrMobile.toLowerCase() || s.mobile === idOrMobile) && 
+    s.password === pass
+  );
+
+  if (student) {
+    errorDiv.classList.remove("show");
+    currentUser = student;
+    loginSuccess();
+  } else {
+    errorDiv.classList.add("show");
+  }
+}
+
+function loginSuccess() {
+  document.getElementById("landingScreen").classList.add("hidden");
+  document.getElementById("adminAuthScreen").classList.add("hidden");
+  document.getElementById("studentAuthScreen").classList.add("hidden");
+
+  document.getElementById("mainHeader").style.display = "block";
+  document.getElementById("mainContent").style.display = "block";
+
+  const adminNav = document.getElementById("adminNav");
+  const studentNav = document.getElementById("studentNav");
+  const userBadge = document.getElementById("userBadge");
+
+  if (currentUser.role === 'admin') {
+    adminNav.style.display = "flex";
+    studentNav.style.display = "none";
+    userBadge.innerHTML = `${currentUser.username} <span class="role-pill-admin">Admin</span>`;
+    showSection('dashboard', document.querySelector('#adminNav .nav-btn'));
+  } else {
+    adminNav.style.display = "none";
+    studentNav.style.display = "flex";
+    userBadge.innerHTML = `${currentUser.name} <span class="role-pill-student">Student</span>`;
+    showSection('studentHome', document.querySelector('#studentNav .nav-btn'));
+  }
+  showToast("Welcome back!", "success");
+}
+
+function doLogout() {
+  currentUser = null;
+  initApp();
+  showToast("Logged out successfully", "success");
+}
+
+function studentRegister() {
+  const name = document.getElementById("sRegName").value.trim();
+  const fatherName = document.getElementById("sRegFatherName").value.trim();
+  const mobile = document.getElementById("sRegMobile").value.trim();
+  const altMobile = document.getElementById("sRegAltMobile").value.trim();
+  const shift = document.getElementById("sRegShift").value;
+  const joinDate = document.getElementById("sRegJoinDate").value;
+  const validUpto = document.getElementById("sRegValidUpto").value;
+  const address = document.getElementById("sRegAddress").value.trim();
+  const pass = document.getElementById("sRegPass").value;
+  const pass2 = document.getElementById("sRegPass2").value;
+  const errorDiv = document.getElementById("studentRegError");
+  const successDiv = document.getElementById("studentRegSuccess");
+
+  errorDiv.classList.remove("show");
+  successDiv.classList.remove("show");
+
+  if (!name || !fatherName || !mobile || !joinDate || !validUpto || !address || !pass) {
+    errorDiv.innerText = "❌ Please fill all required fields";
+    errorDiv.classList.add("show");
+    return;
+  }
+  if (mobile.length !== 10 || isNaN(mobile)) {
+    errorDiv.innerText = "❌ Mobile number must be exactly 10 digits";
+    errorDiv.classList.add("show");
+    return;
+  }
+  if (pass.length < 4) {
+    errorDiv.innerText = "❌ Password must be at least 4 characters";
+    errorDiv.classList.add("show");
+    return;
+  }
+  if (pass !== pass2) {
+    errorDiv.innerText = "❌ Passwords do not match";
+    errorDiv.classList.add("show");
+    return;
+  }
+
+  if (state.students.some(s => s.mobile === mobile)) {
+    errorDiv.innerText = "❌ Mobile number already registered";
+    errorDiv.classList.add("show");
+    return;
+  }
+
+  const nextId = generateNextStudentId();
+
+  const newStudent = {
+    id: nextId,
+    name: name,
+    fatherName: fatherName,
+    mobile: mobile,
+    altMobile: altMobile,
+    shift: shift,
+    joinDate: joinDate,
+    validUpto: validUpto,
+    address: address,
+    feeStatus: "Pending",
+    screenshot: "",
+    photo: "",
+    password: pass,
+    seat: null,
+    payments: []
+  };
+
+  state.students.push(newStudent);
+  saveState();
+
+  // Send Email Notification if Web3Forms Key is configured
+  if (typeof WEB3FORMS_ACCESS_KEY !== "undefined" && WEB3FORMS_ACCESS_KEY && WEB3FORMS_ACCESS_KEY !== "YOUR_WEB3FORMS_ACCESS_KEY") {
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject: `New Student Registration: ${name} (${nextId})`,
+        from_name: "Nexus Library Admin",
+        message: `Nexus Library System par ek naya student register hua hai!\n\nName: ${name}\nStudent ID: ${nextId}\nFather Name: ${fatherName}\nMobile Number: ${mobile}\nAlt Mobile: ${altMobile || 'N/A'}\nShift: ${shift} Shift\nJoin Date: ${joinDate}\nValid Upto: ${validUpto}\nAddress: ${address}`
+      })
+    }).catch(err => console.error("Notification failed to send:", err));
+  }
+
+  successDiv.innerHTML = `✅ Registered successfully!<br>Your Student ID is: <strong>${nextId}</strong>. Please log in.`;
+  successDiv.classList.add("show");
+
+  // Reset fields
+  document.getElementById("sRegName").value = "";
+  document.getElementById("sRegFatherName").value = "";
+  document.getElementById("sRegMobile").value = "";
+  document.getElementById("sRegAltMobile").value = "";
+  document.getElementById("sRegAddress").value = "";
+  document.getElementById("sRegPass").value = "";
+  document.getElementById("sRegPass2").value = "";
+
+  setTimeout(() => {
+    switchStudentTab('login');
+    document.getElementById("sLoginId").value = nextId;
+    document.getElementById("sLoginPass").focus();
+  }, 3500);
+}
+
+function generateNextStudentId() {
+  let maxNum = 0;
+  state.students.forEach(s => {
+    const match = s.id.match(/^NEXUS(\d+)$/i);
+    if (match) {
+      const num = parseInt(match[1]);
+      if (num > maxNum) maxNum = num;
+    }
+  });
+  const nextNum = maxNum + 1;
+  return "NEXUS" + String(nextNum).padStart(3, '0');
+}
+
+function showToast(msg, type = "success") {
+  const toast = document.getElementById("toast");
+  toast.innerText = msg;
+  toast.className = "toast show " + type;
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3000);
+}
+
+function showSection(secId, btnElement) {
+  const sections = document.querySelectorAll(".section");
+  sections.forEach(sec => sec.classList.remove("active"));
+
+  const targetSec = document.getElementById("section-" + secId);
+  if (targetSec) {
+    targetSec.classList.add("active");
+  }
+
+  if (btnElement) {
+    const nav = btnElement.parentElement;
+    const navBtns = nav.querySelectorAll(".nav-btn");
+    navBtns.forEach(btn => btn.classList.remove("active"));
+    btnElement.classList.add("active");
+  }
+
+  if (currentUser.role === 'admin') {
+    if (secId === 'dashboard') {
+      renderDashboard();
+    } else if (secId === 'register') {
+      prepareRegisterForm();
+    } else if (secId === 'students') {
+      renderStudentsTable();
+    } else if (secId === 'seats') {
+      renderSeatManagement();
+    } else if (secId === 'payment') {
+      renderAdminPayment();
+    } else if (secId === 'fees') {
+      renderFeeTracking();
+    } else if (secId === 'usermgmt') {
+      renderUserMgmtTable();
+    } else if (secId === 'backup') {
+      renderBackupSection();
+    }
+  } else {
+    if (secId === 'studentHome') {
+      renderStudentHome();
+    } else if (secId === 'studentSeat') {
+      renderStudentSeatSection();
+    } else if (secId === 'studentFees') {
+      renderStudentFees();
+    } else if (secId === 'studentPay') {
+      renderStudentPaySection();
+    }
+  }
+}
+
+function gotoSection(secId) {
+  let nav;
+  if (currentUser.role === 'admin') {
+    nav = document.getElementById("adminNav");
+  } else {
+    nav = document.getElementById("studentNav");
+  }
+
+  const buttons = nav.querySelectorAll(".nav-btn");
+  let targetBtn = null;
+  buttons.forEach(btn => {
+    const onclickStr = btn.getAttribute("onclick");
+    if (onclickStr && onclickStr.includes(`'${secId}'`)) {
+      targetBtn = btn;
+    }
+  });
+
+  showSection(secId, targetBtn);
+}
+
+function getExpiryStatus(validUptoStr) {
+  if (!validUptoStr) return 'active';
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const validDate = new Date(validUptoStr);
+  validDate.setHours(0,0,0,0);
+  
+  if (validDate < today) {
+    return 'expired';
+  }
+  
+  const diffTime = validDate - today;
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  if (diffDays <= 7) {
+    return 'soon';
+  }
+  
+  return 'active';
+}
+
+function renderDashboard() {
+  const total = state.students.length;
+  const half = state.students.filter(s => s.shift === "Half").length;
+  const full = state.students.filter(s => s.shift === "Full").length;
+
+  let totalFees = 0;
+  state.students.forEach(s => {
+    if (s.payments) {
+      s.payments.forEach(p => {
+        if (p.status === "Paid") {
+          totalFees += parseFloat(p.amount) || 0;
+        }
+      });
+    }
+  });
+
+  document.getElementById("statTotal").innerText = total;
+  document.getElementById("statHalf").innerText = half;
+  document.getElementById("statFull").innerText = full;
+  document.getElementById("statFees").innerText = "Rs. " + totalFees;
+
+  const alertsDiv = document.getElementById("expiryAlerts");
+  alertsDiv.innerHTML = "";
+  
+  const expiredStudents = [];
+  const soonStudents = [];
+
+  state.students.forEach(s => {
+    const status = getExpiryStatus(s.validUpto);
+    if (status === 'expired') {
+      expiredStudents.push(s);
+    } else if (status === 'soon') {
+      soonStudents.push(s);
+    }
+  });
+
+  if (expiredStudents.length > 0) {
+    const banner = document.createElement("div");
+    banner.className = "alert-banner";
+    banner.innerHTML = `
+      <div style="font-size:24px;">🔴</div>
+      <div style="flex:1;">
+        <strong style="color:var(--red);">Subscription Expired Alert:</strong> 
+        ${expiredStudents.length} student(s) subscription expired. (${expiredStudents.slice(0, 3).map(s => s.name).join(", ")}${expiredStudents.length > 3 ? "..." : ""})
+      </div>
+      <button class="btn-primary btn-sm btn-delete" style="width:auto;" onclick="gotoSection('students')">View All</button>
+    `;
+    alertsDiv.appendChild(banner);
+  }
+
+  if (soonStudents.length > 0) {
+    const banner = document.createElement("div");
+    banner.className = "alert-banner warn";
+    banner.innerHTML = `
+      <div style="font-size:24px;">⚠️</div>
+      <div style="flex:1;">
+        <strong style="color:#b45309;">Subscription Expiring Soon:</strong> 
+        ${soonStudents.length} student(s) expiring within 7 days. (${soonStudents.slice(0, 3).map(s => s.name).join(", ")}${soonStudents.length > 3 ? "..." : ""})
+      </div>
+      <button class="btn-primary btn-sm btn-edit" style="width:auto; border-color:#d97706; background:#fef3c7; color:#b45309;" onclick="gotoSection('students')">View All</button>
+    `;
+    alertsDiv.appendChild(banner);
+  }
+
+  let pendingVerificationsCount = 0;
+  state.students.forEach(s => {
+    if (s.payments) {
+      s.payments.forEach(p => {
+        if (p.status === "Pending Verification") {
+          pendingVerificationsCount++;
+        }
+      });
+    }
+  });
+
+  if (pendingVerificationsCount > 0) {
+    const banner = document.createElement("div");
+    banner.className = "alert-banner";
+    banner.style.background = "#faf5ff";
+    banner.style.borderColor = "#c4b5fd";
+    banner.innerHTML = `
+      <div style="font-size:24px;">🟣</div>
+      <div style="flex:1;">
+        <strong style="color:#6d28d9;">Payment Approvals Pending:</strong> 
+        ${pendingVerificationsCount} student payment screenshot(s) waiting for approval.
+      </div>
+      <button class="btn-primary btn-sm btn-pay" style="width:auto;" onclick="gotoSection('payment')">Review Now</button>
+    `;
+    alertsDiv.appendChild(banner);
+  }
+
+  const dashTable = document.getElementById("dashTable");
+  const recentStudents = [...state.students].reverse().slice(0, 5);
+
+  if (recentStudents.length === 0) {
+    dashTable.innerHTML = `<div class="empty-state">No student registrations yet.</div>`;
+    return;
+  }
+
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Shift</th>
+          <th>Mobile</th>
+          <th>Valid Upto</th>
+          <th>Fee Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  recentStudents.forEach(s => {
+    const expStatus = getExpiryStatus(s.validUpto);
+    let expClass = "valid-ok";
+    let statusLabel = s.validUpto;
+    if (expStatus === 'expired') {
+      expClass = "valid-expired";
+      statusLabel += " (Expired)";
+    } else if (expStatus === 'soon') {
+      expClass = "valid-soon";
+      statusLabel += " (Soon)";
+    }
+
+    const feeClass = s.feeStatus === 'Paid' ? 'fee-paid' : 'fee-pending';
+    const shiftClass = s.shift === 'Half' ? 'shift-half' : 'shift-full';
+
+    html += `
+      <tr>
+        <td><strong>${s.id}</strong></td>
+        <td>${s.name}</td>
+        <td><span class="badge ${shiftClass}">${s.shift}</span></td>
+        <td>${s.mobile}</td>
+        <td><span class="${expClass}">${statusLabel}</span></td>
+        <td><span class="badge ${feeClass}" onclick="quickPayFee('${s.id}')">${s.feeStatus}</span></td>
+        <td>
+          <button class="btn-sm btn-edit" onclick="quickEditStudent('${s.id}')">Edit</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  html += `
+      </tbody>
+    </table>
+  `;
+  dashTable.innerHTML = html;
+}
+
+function quickPayFee(studentId) {
+  const student = state.students.find(s => s.id === studentId);
+  if (!student) return;
+  if (student.feeStatus === 'Paid') {
+    showToast("Fees already marked as Paid", "success");
+    return;
+  }
+  
+  if (confirm(`Mark subscription fees as PAID for ${student.name}? This will extend validity by 30 days.`)) {
+    const todayStr = new Date().toISOString().split('T')[0];
+    const amount = student.shift === 'Half' ? 500 : 700;
+    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const currentMonth = months[new Date().getMonth()];
+    const currentYear = new Date().getFullYear();
+
+    if (!student.payments) student.payments = [];
+    student.payments.push({
+      month: currentMonth,
+      year: currentYear,
+      amount: amount,
+      date: todayStr,
+      status: "Paid"
+    });
+
+    student.feeStatus = "Paid";
+    
+    const currentValidDate = new Date(student.validUpto);
+    const today = new Date();
+    let baseDate = currentValidDate > today ? currentValidDate : today;
+    baseDate.setDate(baseDate.getDate() + 30);
+    student.validUpto = baseDate.toISOString().split('T')[0];
+
+    saveState();
+    showToast("Fee payment recorded successfully!", "success");
+    
+    if (document.getElementById("section-dashboard").classList.contains("active")) {
+      renderDashboard();
+    } else if (document.getElementById("section-students").classList.contains("active")) {
+      renderStudentsTable();
+    }
+  }
+}
+
+function quickEditStudent(studentId) {
+  openEditModal(studentId);
+}
+
+function prepareRegisterForm() {
+  const nextId = generateNextStudentId();
+  document.getElementById("nextIdPreview").innerText = nextId;
+
+  document.getElementById("reg-name").value = "";
+  document.getElementById("reg-father").value = "";
+  document.getElementById("reg-mobile").value = "";
+  document.getElementById("reg-alt").value = "";
+  document.getElementById("reg-shift").value = "Half";
+  document.getElementById("reg-address").value = "";
+  document.getElementById("reg-fee").value = "Paid";
+  document.getElementById("reg-screenshot").value = "";
+  document.getElementById("regShotPreview").innerHTML = "";
+
+  document.getElementById("reg-photo").value = "";
+  document.getElementById("regPhotoPreview").innerHTML = "";
+  regPhotoData = "";
+
+  const todayStr = new Date().toISOString().split('T')[0];
+  document.getElementById("reg-join").value = todayStr;
+  
+  const validDate = new Date();
+  validDate.setDate(validDate.getDate() + 30);
+  const validStr = validDate.toISOString().split('T')[0];
+  document.getElementById("reg-valid").value = validStr;
+
+  document.getElementById("reg-join").onchange = (e) => {
+    const jd = new Date(e.target.value);
+    if (!isNaN(jd)) {
+      jd.setDate(jd.getDate() + 30);
+      document.getElementById("reg-valid").value = jd.toISOString().split('T')[0];
+    }
+  };
+
+  updateFees();
+}
+
+function updateFees() {
+  const shift = document.getElementById("reg-shift").value;
+  const shiftLabel = document.getElementById("shiftLabel");
+  const shiftAmt = document.getElementById("shiftAmt");
+  const totalAmt = document.getElementById("totalAmt");
+
+  if (shift === 'Half') {
+    shiftLabel.innerText = "Half Shift (1 Month)";
+    shiftAmt.innerText = "Rs. 500";
+    totalAmt.innerText = "Rs. 600";
+  } else {
+    shiftLabel.innerText = "Full Shift (1 Month)";
+    shiftAmt.innerText = "Rs. 700";
+    totalAmt.innerText = "Rs. 800";
+  }
+}
+
+let regScreenshotData = "";
+function previewRegShot(event) {
+  const file = event.target.files[0];
+  const previewDiv = document.getElementById("regShotPreview");
+  previewDiv.innerHTML = "";
+  
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      regScreenshotData = e.target.result;
+      previewDiv.innerHTML = `<img src="${regScreenshotData}" style="max-width:120px;max-height:120px;border-radius:6px;margin-top:8px;border:1px solid var(--border);">`;
+    };
+    reader.readAsDataURL(file);
+  } else {
+    regScreenshotData = "";
+  }
+}
+
+let regPhotoData = "";
+function previewRegPhoto(event) {
+  const file = event.target.files[0];
+  const previewDiv = document.getElementById("regPhotoPreview");
+  previewDiv.innerHTML = "";
+  
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      regPhotoData = e.target.result;
+      previewDiv.innerHTML = `<img src="${regPhotoData}" style="max-width:120px;max-height:120px;border-radius:6px;margin-top:8px;border:1px solid var(--border); object-fit:cover;">`;
+    };
+    reader.readAsDataURL(file);
+  } else {
+    regPhotoData = "";
+  }
+}
+
+function registerStudent() {
+  const name = document.getElementById("reg-name").value.trim();
+  const father = document.getElementById("reg-father").value.trim();
+  const mobile = document.getElementById("reg-mobile").value.trim();
+  const alt = document.getElementById("reg-alt").value.trim();
+  const shift = document.getElementById("reg-shift").value;
+  const joinDate = document.getElementById("reg-join").value;
+  const validUpto = document.getElementById("reg-valid").value;
+  const address = document.getElementById("reg-address").value.trim();
+  const feeStatus = document.getElementById("reg-fee").value;
+
+  if (!name || !father || !mobile || !joinDate || !validUpto) {
+    alert("Please fill all required fields (*)");
+    return;
+  }
+
+  if (mobile.length !== 10 || isNaN(mobile)) {
+    alert("Mobile number must be exactly 10 digits");
+    return;
+  }
+
+  if (state.students.some(s => s.mobile === mobile)) {
+    alert("Mobile number is already registered.");
+    return;
+  }
+
+  const nextId = generateNextStudentId();
+  const regFee = 100;
+  const shiftFee = shift === 'Half' ? 500 : 700;
+  const total = regFee + shiftFee;
+
+  const newStudent = {
+    id: nextId,
+    name: name,
+    fatherName: father,
+    mobile: mobile,
+    altMobile: alt,
+    shift: shift,
+    joinDate: joinDate,
+    validUpto: validUpto,
+    address: address,
+    feeStatus: feeStatus,
+    password: mobile,
+    seat: null,
+    photo: regPhotoData,
+    payments: []
+  };
+
+  if (feeStatus === 'Paid') {
+    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const joinDateObj = new Date(joinDate);
+    const month = months[joinDateObj.getMonth()];
+    const year = joinDateObj.getFullYear();
+
+    newStudent.payments.push({
+      month: month,
+      year: year,
+      amount: total,
+      date: joinDate,
+      status: "Paid",
+      screenshot: regScreenshotData
+    });
+  }
+
+  state.students.push(newStudent);
+  saveState();
+
+  showToast("Student registered successfully! ID: " + nextId, "success");
+  clearRegForm();
+  gotoSection('students');
+}
+
+function clearRegForm() {
+  prepareRegisterForm();
+}
+
+function renderStudentsTable() {
+  const search = document.getElementById("searchInput").value.toLowerCase().trim();
+  const shiftFilter = document.getElementById("filterShift").value;
+  const feeFilter = document.getElementById("filterFee").value;
+  const expiryFilter = document.getElementById("filterExpiry").value;
+
+  const container = document.getElementById("studentsTable");
+  container.innerHTML = "";
+
+  const filtered = state.students.filter(s => {
+    const matchSearch = s.name.toLowerCase().includes(search) || 
+                        s.id.toLowerCase().includes(search) || 
+                        s.mobile.includes(search);
+    if (!matchSearch) return false;
+
+    if (shiftFilter && s.shift !== shiftFilter) return false;
+    if (feeFilter && s.feeStatus !== feeFilter) return false;
+
+    if (expiryFilter) {
+      const expStatus = getExpiryStatus(s.validUpto);
+      if (expiryFilter !== expStatus) return false;
+    }
+
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty-state">No matching students found.</div>`;
+    return;
+  }
+
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Father's Name</th>
+          <th>Mobile</th>
+          <th>Shift</th>
+          <th>Seat</th>
+          <th>Valid Upto</th>
+          <th>Fee Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  filtered.forEach(s => {
+    const expStatus = getExpiryStatus(s.validUpto);
+    let expClass = "valid-ok";
+    let trClass = "";
+    
+    if (expStatus === 'expired') {
+      expClass = "valid-expired";
+      trClass = "row-expired";
+    } else if (expStatus === 'soon') {
+      expClass = "valid-soon";
+      trClass = "row-soon";
+    }
+
+    const feeClass = s.feeStatus === 'Paid' ? 'fee-paid' : 'fee-pending';
+    const shiftClass = s.shift === 'Half' ? 'shift-half' : 'shift-full';
+    const seatLabel = s.seat ? `<span class="seat-badge">Seat ${getSeatLabel(s.seat)}</span>` : `<span class="seat-none">None</span>`;
+
+    html += `
+      <tr class="${trClass}">
+        <td><strong>${s.id}</strong></td>
+        <td>${s.name}</td>
+        <td>${s.fatherName || "N/A"}</td>
+        <td>${s.mobile}</td>
+        <td><span class="badge ${shiftClass}">${s.shift}</span></td>
+        <td>${seatLabel}</td>
+        <td><span class="${expClass}">${s.validUpto}</span></td>
+        <td><span class="badge ${feeClass}" onclick="quickPayFee('${s.id}')">${s.feeStatus}</span></td>
+        <td>
+          <div class="action-btns">
+            <button class="btn-sm btn-id" onclick="openIdModal('${s.id}')">💳 ID Card</button>
+            <button class="btn-sm btn-edit" onclick="openEditModal('${s.id}')">✏️ Edit</button>
+            <button class="btn-sm btn-seat" onclick="quickAllotSeat('${s.id}')">🪑 Seat</button>
+            <button class="btn-sm btn-pay" onclick="quickRecordPayment('${s.id}')">💰 Pay</button>
+            <button class="btn-sm btn-delete" onclick="deleteStudent('${s.id}')">🗑️ Delete</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  });
+
+  html += `
+      </tbody>
+    </table>
+  `;
+  container.innerHTML = html;
+}
+
+function deleteStudent(studentId) {
+  const student = state.students.find(s => s.id === studentId);
+  if (!student) return;
+
+  if (confirm(`Are you sure you want to delete student ${student.name} (${student.id})? This will release their seat and delete payment history.`)) {
+    if (student.seat) {
+      delete state.seats.allotments[String(student.seat)];
+    }
+
+    state.students = state.students.filter(s => s.id !== studentId);
+    saveState();
+    showToast("Student deleted successfully.", "success");
+    renderNavDetails();
+    renderStudentsTable();
+  }
+}
+
+function renderNavDetails() {
+  if (document.getElementById("section-seats").classList.contains("active")) {
+    renderSeatManagement();
+  }
+}
+
+function quickAllotSeat(studentId) {
+  openSeatAllotModal(studentId);
+}
+
+function quickRecordPayment(studentId) {
+  gotoSection('payment');
+  document.getElementById("payStudent").value = studentId;
+  updatePayInfo();
+}
+
+let editingStudentId = null;
+let editPhotoData = "";
+
+function openEditModal(studentId) {
+  const student = state.students.find(s => s.id === studentId);
+  if (!student) return;
+
+  editingStudentId = studentId;
+  document.getElementById("edit-name").value = student.name || "";
+  document.getElementById("edit-father").value = student.fatherName || "";
+  document.getElementById("edit-mobile").value = student.mobile || "";
+  document.getElementById("edit-shift").value = student.shift || "Half";
+  document.getElementById("edit-fee").value = student.feeStatus || "Pending";
+  document.getElementById("edit-valid").value = student.validUpto || "";
+
+  document.getElementById("edit-photo").value = "";
+  editPhotoData = student.photo || "";
+  const previewDiv = document.getElementById("editPhotoPreview");
+  if (student.photo) {
+    previewDiv.innerHTML = `<img src="${student.photo}" style="max-width:120px;max-height:120px;border-radius:6px;margin-top:8px;border:1px solid var(--border); object-fit:cover;">`;
+  } else {
+    previewDiv.innerHTML = "";
+  }
+
+  document.getElementById("editModal").classList.add("open");
+}
+
+function previewEditPhoto(event) {
+  const file = event.target.files[0];
+  const previewDiv = document.getElementById("editPhotoPreview");
+  previewDiv.innerHTML = "";
+  
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      editPhotoData = e.target.result;
+      previewDiv.innerHTML = `<img src="${editPhotoData}" style="max-width:120px;max-height:120px;border-radius:6px;margin-top:8px;border:1px solid var(--border); object-fit:cover;">`;
+    };
+    reader.readAsDataURL(file);
+  } else {
+    editPhotoData = "";
+  }
+}
+
+function saveEdit() {
+  if (!editingStudentId) return;
+
+  const student = state.students.find(s => s.id === editingStudentId);
+  if (!student) return;
+
+  const name = document.getElementById("edit-name").value.trim();
+  const father = document.getElementById("edit-father").value.trim();
+  const mobile = document.getElementById("edit-mobile").value.trim();
+  const shift = document.getElementById("edit-shift").value;
+  const feeStatus = document.getElementById("edit-fee").value;
+  const validUpto = document.getElementById("edit-valid").value;
+
+  if (!name || !father || !mobile || !validUpto) {
+    alert("Please fill in all fields");
+    return;
+  }
+
+  if (mobile.length !== 10 || isNaN(mobile)) {
+    alert("Mobile must be 10 digits");
+    return;
+  }
+
+  student.name = name;
+  student.fatherName = father;
+  student.mobile = mobile;
+  student.shift = shift;
+  student.feeStatus = feeStatus;
+  student.validUpto = validUpto;
+  student.photo = editPhotoData;
+
+  saveState();
+  closeModal('editModal');
+  showToast("Student details updated successfully!", "success");
+  
+  if (currentUser.role === 'admin') {
+    renderStudentsTable();
+  } else {
+    renderStudentHome();
+  }
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.remove("open");
+  if (modalId === 'editModal') {
+    editingStudentId = null;
+  }
+}
+
+function openIdModal(studentId) {
+  const student = state.students.find(s => s.id === studentId);
+  if (!student) return;
+
+  const container = document.getElementById("idCardContainer");
+  container.innerHTML = "";
+
+  const initials = student.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+  const idPhotoContent = student.photo ? 
+    `<img src="${student.photo}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 5px;">` : 
+    initials;
+
+  const idCardHtml = `
+    <div class="id-card" id="printableIdCard">
+      <div class="id-card-header">
+        <svg width="30" height="30" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="background:rgba(255,255,255,0.15); border-radius:50%; padding:2px;">
+          <ellipse cx="50" cy="75" rx="46" ry="10" fill="#22d3ee" opacity=".6"/>
+          <ellipse cx="50" cy="70" rx="40" ry="9" fill="#16a34a" opacity=".8"/>
+          <ellipse cx="50" cy="65" rx="34" ry="8" fill="#f59e0b"/>
+          <ellipse cx="50" cy="60" rx="28" ry="7" fill="#f97316"/>
+          <path d="M18 20 Q30 30 50 22 Q70 30 82 20 L82 48 Q70 38 50 46 Q30 38 18 48Z" fill="rgba(255,255,255,.95)"/>
+        </svg>
+        <div class="id-card-header-text">
+          <h4>NEXUS LIBRARY</h4>
+          <p>READ · LEARN · RISE</p>
+        </div>
+      </div>
+      <div class="id-card-body">
+        <div class="id-photo-row">
+          <div class="id-photo">${idPhotoContent}</div>
+          <div style="flex:1;">
+            <div class="id-num">${student.id}</div>
+            <div class="id-name">${student.name}</div>
+          </div>
+        </div>
+        <div class="id-fields">
+          <div class="id-field"><span class="id-field-lbl">Father's Name:</span><span class="id-field-val">${student.fatherName || "N/A"}</span></div>
+          <div class="id-field"><span class="id-field-lbl">Mobile No:</span><span class="id-field-val">${student.mobile}</span></div>
+          <div class="id-field"><span class="id-field-lbl">Shift Plan:</span><span class="id-field-val">${student.shift} Shift</span></div>
+          <div class="id-field"><span class="id-field-lbl">Valid Upto:</span><span class="id-field-val">${student.validUpto}</span></div>
+          <div class="id-field"><span class="id-field-lbl">Address:</span><span class="id-field-val" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px;">${student.address || "N/A"}</span></div>
+        </div>
+      </div>
+      <div class="id-stripe"></div>
+      <div class="id-footer">
+        <div>
+          <div id="idCardQrCode" style="padding:2px; background:#fff; border:1px solid #ddd; width:48px; height:48px; display:flex; align-items:center; justify-content:center;"></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:10px; font-weight:bold; font-family:'Barlow Condensed',sans-serif; color:var(--blue); margin-bottom:5px;">VIVEK RAUT</div>
+          <div class="sig-line"></div>
+          <div class="sig-lbl">Librarian Sig</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  container.innerHTML = idCardHtml;
+
+  setTimeout(() => {
+    const qrDiv = document.getElementById("idCardQrCode");
+    if (qrDiv) {
+      new QRCode(qrDiv, {
+        text: `ID: ${student.id} | Name: ${student.name} | Mob: ${student.mobile} | Valid: ${student.validUpto}`,
+        width: 44,
+        height: 44,
+        correctLevel: QRCode.CorrectLevel.L
+      });
+    }
+  }, 50);
+
+  document.getElementById("idModal").classList.add("open");
+}
+
+function printCard() {
+  const cardElement = document.getElementById("printableIdCard");
+  if (!cardElement) return;
+
+  const printWindow = window.open("", "_blank");
+  printWindow.document.write(`
+    <html>
+      <head>
+        <title>Student ID Card - ${editingStudentId || 'Print'}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <style>
+          body { font-family: 'Inter', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #fff; }
+          .id-card { width: 330px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.15); border: 1px solid #ddd; background: #fff; }
+          .id-card-header { background: linear-gradient(135deg,#0f2167,#1e3a8a,#1d4ed8); padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+          .id-card-header-text h4 { color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 19px; font-weight: 900; margin: 0; line-height: 1; }
+          .id-card-header-text p { color: #22d3ee; font-size: 9px; letter-spacing: 2px; margin: 2px 0 0 0; }
+          .id-card-body { padding: 14px 18px; }
+          .id-photo-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+          .id-photo { width: 68px; height: 78px; background: #e0e7ff; border-radius: 8px; border: 3px solid #1e3a8a; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight:bold; color:#1e3a8a; flex-shrink: 0; overflow: hidden; }
+          .id-num { font-family: 'Barlow Condensed', sans-serif; font-size: 21px; font-weight: 900; color: #1e3a8a; }
+          .id-name { font-size: 14px; font-weight: 700; margin-top: 2px; }
+          .id-fields { display: flex; flex-direction: column; gap: 4px; }
+          .id-field { display: flex; gap: 8px; font-size: 10px; }
+          .id-field-lbl { color: #64748b; font-weight: 600; min-width: 76px; }
+          .id-field-val { font-weight: 700; color: #0f172a; }
+          .id-stripe { background: linear-gradient(90deg,#f59e0b,#f97316); height: 5px; }
+          .id-footer { background: #f8fafc; padding: 8px 18px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #eee; }
+          .sig-line { border-top: 1.5px solid #333; width: 80px; margin-top: 4px; }
+          .sig-lbl { font-size: 8px; color: #64748b; text-align: center; }
+        </style>
+      </head>
+      <body>
+        <div>
+          ${cardElement.outerHTML}
+          <script>
+            window.onload = function() {
+              window.print();
+              setTimeout(function() { window.close(); }, 500);
+            };
+          <\/script>
+        </div>
+      </body>
+    </html>
+  `);
+  printWindow.document.close();
+}
+
+let seatAllotStudentId = null;
+
+function openSeatAllotModal(studentId = null) {
+  if (studentId) {
+    seatAllotStudentId = studentId;
+  } else {
+    seatAllotStudentId = document.getElementById("seatStudentFilter").value;
+  }
+
+  if (!seatAllotStudentId) {
+    alert("Please select a student from the dropdown first, or click 'Seat' on a student row in the Directory.");
+    return;
+  }
+
+  const student = state.students.find(s => s.id === seatAllotStudentId);
+  if (!student) return;
+
+  const contentDiv = document.getElementById("seatModalContent");
+  contentDiv.innerHTML = `
+    <p style="font-size:13px; margin-bottom:12px;">Allotting seat for: <strong>${student.name} (${student.id})</strong>. Click on any green seat to allot.</p>
+    <div class="seat-grid" id="modalSeatGrid"></div>
+  `;
+
+  const gridDiv = document.getElementById("modalSeatGrid");
+  const selectedStudentSeat = student.seat;
+
+  for (let i = 1; i <= state.seats.total; i++) {
+    const seatNum = String(i);
+    const occupantId = state.seats.allotments[seatNum];
+    const occupant = occupantId ? state.students.find(s => s.id === occupantId) : null;
+
+    const btn = document.createElement("button");
+    btn.className = "seat-btn";
+
+    if (selectedStudentSeat === i) {
+      btn.classList.add("seat-mine");
+    } else if (occupant) {
+      const shiftClass = occupant.shift === "Full" ? "seat-taken-full" : "seat-taken-half";
+      btn.classList.add(shiftClass);
+    } else {
+      btn.classList.add("seat-free");
+    }
+
+    let label = `<div class="seat-num">${getSeatLabel(i)}</div>`;
+    if (occupant) {
+      label += `<div class="seat-name">${occupant.name}</div>`;
+    } else {
+      label += `<div class="seat-name">Available</div>`;
+    }
+    btn.innerHTML = label;
+
+    btn.onclick = () => {
+      if (occupant) {
+        if (occupant.id === student.id) {
+          if (confirm(`Release seat ${getSeatLabel(i)} for ${student.name}?`)) {
+            delete state.seats.allotments[String(i)];
+            student.seat = null;
+            saveState();
+            closeModal('seatModal');
+            showToast(`Released seat ${getSeatLabel(i)}`, "success");
+            if (document.getElementById("section-seats").classList.contains("active")) {
+              renderSeatManagement();
+            } else {
+              renderStudentsTable();
+            }
+          }
+        } else {
+          alert(`Seat ${getSeatLabel(i)} is occupied by ${occupant.name}.`);
+        }
+      } else {
+        if (student.seat) {
+          delete state.seats.allotments[String(student.seat)];
+        }
+        state.seats.allotments[String(i)] = student.id;
+        student.seat = i;
+        saveState();
+        closeModal('seatModal');
+        showToast(`Seat ${getSeatLabel(i)} allotted to ${student.name}`, "success");
+        if (document.getElementById("section-seats").classList.contains("active")) {
+          renderSeatManagement();
+        } else {
+          renderStudentsTable();
+        }
+      }
+    };
+    gridDiv.appendChild(btn);
+  }
+
+  document.getElementById("seatModal").classList.add("open");
+}
+
+function renderSeatManagement() {
+  const filterSelect = document.getElementById("seatStudentFilter");
+  
+  filterSelect.innerHTML = `<option value="">-- Select Student to Allot Seat --</option>`;
+  state.students.forEach(s => {
+    const seatText = s.seat ? ` (Current Seat: ${getSeatLabel(s.seat)})` : " (No Seat)";
+    filterSelect.innerHTML += `<option value="${s.id}">${s.id} - ${s.name}${seatText}</option>`;
+  });
+
+  document.getElementById("totalSeatsInput").value = state.seats.total;
+
+  renderSeatMap();
+}
+
+function renderSeatMap() {
+  const mapDiv = document.getElementById("adminSeatMap");
+  mapDiv.innerHTML = "";
+  mapDiv.className = "seat-grid";
+
+  const selectedStudentId = document.getElementById("seatStudentFilter").value;
+  const selectedStudent = state.students.find(s => s.id === selectedStudentId);
+  const selectedStudentSeat = selectedStudent ? selectedStudent.seat : null;
+
+  for (let i = 1; i <= state.seats.total; i++) {
+    const seatNum = String(i);
+    const occupantId = state.seats.allotments[seatNum];
+    const occupant = occupantId ? state.students.find(s => s.id === occupantId) : null;
+
+    const btn = document.createElement("button");
+    btn.className = "seat-btn";
+
+    if (selectedStudentSeat === i) {
+      btn.classList.add("seat-mine");
+    } else if (occupant) {
+      const shiftClass = occupant.shift === "Full" ? "seat-taken-full" : "seat-taken-half";
+      btn.classList.add(shiftClass);
+    } else {
+      btn.classList.add("seat-free");
+    }
+
+    let label = `<div class="seat-num">${getSeatLabel(i)}</div>`;
+    if (occupant) {
+      label += `<div class="seat-name">${occupant.name}</div>`;
+      btn.title = `Seat ${getSeatLabel(i)} - Allotted to: ${occupant.name} (${occupant.id})`;
+    } else {
+      label += `<div class="seat-name">Available</div>`;
+      btn.title = `Seat ${getSeatLabel(i)} - Available`;
+    }
+    btn.innerHTML = label;
+
+    btn.onclick = () => handleSeatClick(i, occupant);
+    mapDiv.appendChild(btn);
+  }
+}
+
+function handleSeatClick(seatNum, occupant) {
+  const selectedStudentId = document.getElementById("seatStudentFilter").value;
+  
+  if (!selectedStudentId) {
+    if (occupant) {
+      if (confirm(`Seat ${getSeatLabel(seatNum)} is occupied by ${occupant.name} (${occupant.id}).\nDo you want to RELEASE this seat?`)) {
+        delete state.seats.allotments[String(seatNum)];
+        occupant.seat = null;
+        saveState();
+        showToast(`Seat ${getSeatLabel(seatNum)} released successfully.`, "success");
+        renderSeatManagement();
+      }
+    } else {
+      alert(`Seat ${getSeatLabel(seatNum)} is available. Select a student from the dropdown to allot it.`);
+    }
+    return;
+  }
+
+  const student = state.students.find(s => s.id === selectedStudentId);
+  if (!student) return;
+
+  if (occupant) {
+    if (occupant.id === student.id) {
+      if (confirm(`Do you want to release Seat ${getSeatLabel(seatNum)} from ${student.name}?`)) {
+        delete state.seats.allotments[String(seatNum)];
+        student.seat = null;
+        saveState();
+        showToast(`Seat ${getSeatLabel(seatNum)} released.`, "success");
+        renderSeatManagement();
+      }
+      return;
+    }
+
+    alert(`Seat ${getSeatLabel(seatNum)} is already occupied by ${occupant.name}. Release it or select another seat.`);
+    return;
+  }
+
+  if (student.seat) {
+    delete state.seats.allotments[String(student.seat)];
+  }
+
+  state.seats.allotments[String(seatNum)] = student.id;
+  student.seat = seatNum;
+  
+  saveState();
+  showToast(`Seat ${getSeatLabel(seatNum)} allotted to ${student.name}!`, "success");
+  
+  document.getElementById("seatStudentFilter").value = "";
+  renderSeatManagement();
+}
+
+function updateTotalSeats() {
+  const seatsInput = document.getElementById("totalSeatsInput");
+  const count = parseInt(seatsInput.value);
+  if (isNaN(count) || count < 10 || count > 200) {
+    alert("Please enter a valid total seat count between 10 and 200.");
+    return;
+  }
+
+  let maxOccupiedSeat = 0;
+  for (const sNum in state.seats.allotments) {
+    const sInt = parseInt(sNum);
+    if (sInt > maxOccupiedSeat) maxOccupiedSeat = sInt;
+  }
+
+  if (count < maxOccupiedSeat) {
+    alert(`Cannot reduce seats to ${count} because Seat ${maxOccupiedSeat} is currently occupied. Please release seats above ${count} first.`);
+    return;
+  }
+
+  state.seats.total = count;
+  saveState();
+  showToast("Total seat capacity updated to " + count, "success");
+  renderSeatManagement();
+}
+
+let currentUploadScreenshotData = "";
+
+function renderAdminPayment() {
+  document.getElementById("upiInput").value = state.paymentSettings.upiId;
+
+  generateQR();
+
+  const payStudentSelect = document.getElementById("payStudent");
+  payStudentSelect.innerHTML = `<option value="">-- Select Student --</option>`;
+  state.students.forEach(s => {
+    payStudentSelect.innerHTML += `<option value="${s.id}">${s.id} - ${s.name} (${s.shift} Shift)</option>`;
+  });
+
+  const today = new Date();
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  document.getElementById("payMonth").value = months[today.getMonth()];
+  document.getElementById("payYear").value = today.getFullYear();
+  document.getElementById("payAmount").value = "";
+  
+  document.getElementById("payScreenshotFile").value = "";
+  document.getElementById("payShotPreview").innerHTML = "";
+  document.getElementById("payUploadText").style.display = "block";
+  currentUploadScreenshotData = "";
+
+  renderPendingApprovals();
+}
+
+function updateAdminUpiSettings() {
+  const primary = document.getElementById("upiInput").value.trim();
+
+  if (!primary) {
+    alert("Please enter a valid UPI ID.");
+    return;
+  }
+
+  state.paymentSettings.upiId = primary;
+  state.paymentSettings.upiIdSecondary = "";
+  state.paymentSettings.qrType = "Static";
+
+  saveState();
+  showToast("UPI settings saved successfully!", "success");
+  renderAdminPayment();
+}
+
+function previewAndSaveCustomQr(event) {
+  const file = event.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      state.paymentSettings.customQrImage = e.target.result;
+      saveState();
+      showToast("Custom merchant QR image saved!", "success");
+      renderAdminPayment();
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function generateQR() {
+  const qrBox = document.getElementById("qrCodeBox");
+  qrBox.innerHTML = "";
+  const settings = state.paymentSettings;
+  const src = settings.customQrImage || "merchant_qr.jpg";
+  qrBox.innerHTML = `<img src="${src}" style="max-width:140px; max-height:180px; object-fit:contain; border-radius:8px;" onerror="this.onerror=null; this.src='https://placehold.co/140x180?text=Merchant+QR';">`;
+}
+
+function updatePayInfo() {
+  const sId = document.getElementById("payStudent").value;
+  const student = state.students.find(s => s.id === sId);
+  if (student) {
+    const fee = student.shift === 'Half' ? 500 : 700;
+    document.getElementById("payAmount").value = fee;
+  } else {
+    document.getElementById("payAmount").value = "";
+  }
+}
+
+function showPayShot(event) {
+  const file = event.target.files[0];
+  const preview = document.getElementById("payShotPreview");
+  const uploadText = document.getElementById("payUploadText");
+
+  preview.innerHTML = "";
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      currentUploadScreenshotData = e.target.result;
+      preview.innerHTML = `<img src="${currentUploadScreenshotData}" style="max-width:100%;max-height:150px;border-radius:10px;border:2px solid var(--border);">`;
+      uploadText.style.display = "none";
+    };
+    reader.readAsDataURL(file);
+  } else {
+    currentUploadScreenshotData = "";
+    uploadText.style.display = "block";
+  }
+}
+
+function savePaymentRecord() {
+  const sId = document.getElementById("payStudent").value;
+  const month = document.getElementById("payMonth").value;
+  const year = parseInt(document.getElementById("payYear").value);
+  const amount = parseFloat(document.getElementById("payAmount").value);
+
+  if (!sId || !month || isNaN(year) || isNaN(amount)) {
+    alert("Please enter all required fields");
+    return;
+  }
+
+  const student = state.students.find(s => s.id === sId);
+  if (!student) return;
+
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  if (!student.payments) student.payments = [];
+  student.payments.push({
+    month: month,
+    year: year,
+    amount: amount,
+    date: todayStr,
+    status: "Paid",
+    screenshot: currentUploadScreenshotData
+  });
+
+  student.feeStatus = "Paid";
+  
+  const currentValidDate = new Date(student.validUpto);
+  const today = new Date();
+  let baseDate = currentValidDate > today ? currentValidDate : today;
+  baseDate.setDate(baseDate.getDate() + 30);
+  student.validUpto = baseDate.toISOString().split('T')[0];
+
+  saveState();
+  showToast(`Saved payment of Rs. ${amount} for ${student.name}`, "success");
+  
+  renderAdminPayment();
+}
+
+function renderPendingApprovals() {
+  let box = document.getElementById("pendingApprovalsBox");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "pendingApprovalsBox";
+    box.className = "card";
+    box.style.marginTop = "20px";
+    
+    const section = document.getElementById("section-payment");
+    section.insertBefore(box, section.firstChild);
+  }
+
+  const pendings = [];
+  state.students.forEach(s => {
+    if (s.payments) {
+      s.payments.forEach((p, idx) => {
+        if (p.status === "Pending Verification") {
+          pendings.push({ student: s, payment: p, index: idx });
+        }
+      });
+    }
+  });
+
+  if (pendings.length === 0) {
+    box.style.display = "none";
+    return;
+  }
+
+  box.style.display = "block";
+  let html = `
+    <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:20px;color:#6d28d9;font-weight:900;margin-bottom:14px;">&#9989; Pending Payment Proof Approvals (${pendings.length})</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Month / Year</th>
+          <th>Amount</th>
+          <th>Proof Screenshot</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  pendings.forEach(item => {
+    html += `
+      <tr>
+        <td><strong>${item.student.id}</strong> - ${item.student.name}</td>
+        <td>${item.payment.month} ${item.payment.year}</td>
+        <td>Rs. ${item.payment.amount}</td>
+        <td>
+          <button class="btn-sm btn-edit" onclick="viewScreenshot('${item.student.id}', ${item.index})">👁️ View Proof</button>
+        </td>
+        <td>
+          <button class="btn-sm btn-id" style="background:#dcfce7; color:#166534; border-color:#bbf7d0;" onclick="approvePayment('${item.student.id}', ${item.index})">Approve</button>
+          <button class="btn-sm btn-delete" onclick="rejectPayment('${item.student.id}', ${item.index})">Reject</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  html += `
+      </tbody>
+    </table>
+  `;
+  box.innerHTML = html;
+}
+
+function viewScreenshot(studentId, paymentIdx) {
+  const student = state.students.find(s => s.id === studentId);
+  if (!student || !student.payments[paymentIdx]) return;
+
+  const payment = student.payments[paymentIdx];
+  const modalImg = document.getElementById("modalScreenshot");
+  const modalMeta = document.getElementById("screenshotMeta");
+
+  modalImg.src = payment.screenshot || "https://placehold.co/400x300?text=No+Screenshot";
+  modalMeta.innerText = `Uploaded by: ${student.name} (${student.id}) for ${payment.month} ${payment.year} | Amount: Rs. ${payment.amount}`;
+
+  document.getElementById("screenshotModal").classList.add("open");
+}
+
+function approvePayment(studentId, paymentIdx) {
+  const student = state.students.find(s => s.id === studentId);
+  if (!student || !student.payments[paymentIdx]) return;
+
+  const payment = student.payments[paymentIdx];
+  payment.status = "Paid";
+  student.feeStatus = "Paid";
+
+  const currentValidDate = new Date(student.validUpto);
+  const today = new Date();
+  let baseDate = currentValidDate > today ? currentValidDate : today;
+  baseDate.setDate(baseDate.getDate() + 30);
+  student.validUpto = baseDate.toISOString().split('T')[0];
+
+  saveState();
+  showToast(`Payment approved for ${student.name}`, "success");
+  renderAdminPayment();
+}
+
+function rejectPayment(studentId, paymentIdx) {
+  const student = state.students.find(s => s.id === studentId);
+  if (!student || !student.payments[paymentIdx]) return;
+
+  if (confirm(`Reject payment proof for ${student.name}? This will remove this payment record.`)) {
+    student.payments.splice(paymentIdx, 1);
+    saveState();
+    showToast(`Payment rejected and deleted.`, "error");
+    renderAdminPayment();
+  }
+}
+
+function renderFeeTracking() {
+  const studentSelect = document.getElementById("feeStudentFilter");
+  const yearFilter = parseInt(document.getElementById("feeYearFilter").value);
+
+  const currentSelected = studentSelect.value;
+  studentSelect.innerHTML = `<option value="">-- All Students --</option>`;
+  state.students.forEach(s => {
+    studentSelect.innerHTML += `<option value="${s.id}">${s.id} - ${s.name}</option>`;
+  });
+  studentSelect.value = currentSelected;
+
+  const container = document.getElementById("feeTrackingContent");
+  container.innerHTML = "";
+
+  const filteredStudents = currentSelected ? 
+    state.students.filter(s => s.id === currentSelected) : 
+    state.students;
+
+  if (filteredStudents.length === 0) {
+    container.innerHTML = `<div class="empty-state">No students found.</div>`;
+    return;
+  }
+
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  let html = `
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            ${months.map(m => `<th>${m.substring(0, 3)}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+  `;
+
+  filteredStudents.forEach(s => {
+    html += `<tr><td><strong>${s.name}</strong><br><small style="color:var(--muted);">${s.id}</small></td>`;
+    
+    months.forEach(m => {
+      const payment = s.payments ? s.payments.find(p => p.month === m && p.year === yearFilter) : null;
+      
+      if (payment) {
+        if (payment.status === "Paid") {
+          html += `<td><span class="badge fee-paid" title="Paid on ${payment.date}">Paid</span></td>`;
+        } else if (payment.status === "Pending Verification") {
+          html += `<td><span class="badge" style="background:#f3e8ff; color:#6d28d9; border:1px solid #c4b5fd; cursor:pointer;" onclick="viewScreenshot('${s.id}', ${s.payments.indexOf(payment)})" title="Pending approval">Verify</span></td>`;
+        } else {
+          html += `<td><span class="badge fee-pending" onclick="feeTrackRecordPay('${s.id}', '${m}', ${yearFilter})">Pending</span></td>`;
+        }
+      } else {
+        html += `<td><span class="badge fee-pending" onclick="feeTrackRecordPay('${s.id}', '${m}', ${yearFilter})">Pending</span></td>`;
+      }
+    });
+
+    html += `</tr>`;
+  });
+
+  html += `
+        </tbody>
+      </table>
+    </div>
+  `;
+  container.innerHTML = html;
+}
+
+function feeTrackRecordPay(studentId, month, year) {
+  const student = state.students.find(s => s.id === studentId);
+  if (!student) return;
+
+  const feeAmt = student.shift === 'Half' ? 500 : 700;
+
+  if (confirm(`Record payment of Rs. ${feeAmt} for ${student.name} for the month of ${month} ${year}?`)) {
+    const todayStr = new Date().toISOString().split('T')[0];
+    
+    if (!student.payments) student.payments = [];
+    student.payments.push({
+      month: month,
+      year: year,
+      amount: feeAmt,
+      date: todayStr,
+      status: "Paid"
+    });
+
+    student.feeStatus = "Paid";
+    
+    const currentValidDate = new Date(student.validUpto);
+    const today = new Date();
+    let baseDate = currentValidDate > today ? currentValidDate : today;
+    baseDate.setDate(baseDate.getDate() + 30);
+    student.validUpto = baseDate.toISOString().split('T')[0];
+
+    saveState();
+    showToast(`Payment saved for ${month} ${year}`, "success");
+    renderFeeTracking();
+  }
+}
+
+let showPasswordsState = {};
+
+function renderUserMgmtTable() {
+  const container = document.getElementById("userMgmtTable");
+  container.innerHTML = "";
+
+  if (state.students.length === 0) {
+    container.innerHTML = `<div class="empty-state">No student accounts registered yet.</div>`;
+    return;
+  }
+
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Name</th>
+          <th>Mobile (Username)</th>
+          <th>Password</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  state.students.forEach(s => {
+    const isVisible = showPasswordsState[s.id];
+    const displayPass = isVisible ? s.password : "••••••••";
+    const btnText = isVisible ? "👁️ Hide" : "👁️ Show";
+
+    html += `
+      <tr>
+        <td><strong>${s.id}</strong></td>
+        <td>${s.name}</td>
+        <td>${s.mobile}</td>
+        <td><span class="pass-cell">${displayPass}</span></td>
+        <td>
+          <button class="btn-sm btn-secondary" onclick="togglePasswordVisibility('${s.id}')">${btnText}</button>
+          <button class="btn-sm btn-edit" onclick="changeStudentPasswordPrompt('${s.id}')">✏️ Change</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  html += `
+      </tbody>
+    </table>
+  `;
+  container.innerHTML = html;
+}
+
+function togglePasswordVisibility(studentId) {
+  showPasswordsState[studentId] = !showPasswordsState[studentId];
+  renderUserMgmtTable();
+}
+
+function changeStudentPasswordPrompt(studentId) {
+  const student = state.students.find(s => s.id === studentId);
+  if (!student) return;
+
+  const newPass = prompt(`Enter new password for ${student.name} (${student.id}):`, student.password);
+  if (newPass === null) return;
+  
+  const trimmed = newPass.trim();
+  if (trimmed.length < 4) {
+    alert("Password must be at least 4 characters.");
+    return;
+  }
+
+  student.password = trimmed;
+  saveState();
+  showToast("Password updated successfully!", "success");
+  renderUserMgmtTable();
+}
+
+function renderBackupSection() {
+  const summaryDiv = document.getElementById("dataSummary");
+  
+  let totalPayments = 0;
+  let paymentRecordsCount = 0;
+  state.students.forEach(s => {
+    if (s.payments) {
+      paymentRecordsCount += s.payments.length;
+      s.payments.forEach(p => {
+        if (p.status === "Paid") {
+          totalPayments += parseFloat(p.amount) || 0;
+        }
+      });
+    }
+  });
+
+  summaryDiv.innerHTML = `
+    <div class="about-grid" style="margin-top:0;">
+      <div class="about-item"><label>Total Registered Students</label><p>${state.students.length} Accounts</p></div>
+      <div class="about-item"><label>Seats Occupied</label><p>${Object.keys(state.seats.allotments).length} / ${state.seats.total} Seats</p></div>
+      <div class="about-item"><label>Total Payment Logs</label><p>${paymentRecordsCount} records</p></div>
+      <div class="about-item"><label>Total Earnings</label><p>Rs. ${totalPayments}</p></div>
+    </div>
+  `;
+}
+
+function exportData() {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
+  const downloadAnchor = document.createElement('a');
+  downloadAnchor.setAttribute("href",     dataStr);
+  downloadAnchor.setAttribute("download", "nexus_library_backup.json");
+  document.body.appendChild(downloadAnchor);
+  downloadAnchor.click();
+  downloadAnchor.remove();
+  showToast("JSON backup download started!", "success");
+}
+
+function exportCSV() {
+  let csv = "Student ID,Name,Father Name,Mobile,Alt Mobile,Shift,Join Date,Valid Upto,Address,Fee Status,Seat\n";
+  state.students.forEach(s => {
+    csv += `"${s.id}","${s.name.replace(/"/g, '""')}","${(s.fatherName || "").replace(/"/g, '""')}","${s.mobile}","${s.altMobile || ""}","${s.shift}","${s.joinDate}","${s.validUpto}","${(s.address || "").replace(/"/g, '""')}","${s.feeStatus}","${s.seat || 'None'}"\n`;
+  });
+
+  const dataStr = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+  const downloadAnchor = document.createElement('a');
+  downloadAnchor.setAttribute("href",     dataStr);
+  downloadAnchor.setAttribute("download", "nexus_students.csv");
+  document.body.appendChild(downloadAnchor);
+  downloadAnchor.click();
+  downloadAnchor.remove();
+  showToast("CSV export started!", "success");
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed.students && parsed.seats && parsed.paymentSettings) {
+        state = parsed;
+        saveState();
+        showToast("Database restored successfully!", "success");
+        renderBackupSection();
+      } else {
+        alert("Invalid backup file format. Missing core fields.");
+      }
+    } catch (err) {
+      alert("Error parsing JSON file. Check if it's a valid backup.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function importLocalStorageToFirebase() {
+  const localData = localStorage.getItem("nexus_library_data");
+  if (!localData) {
+    alert("No offline browser data found in this browser!");
+    return;
+  }
+  if (!confirm("Kya aap sach mein is browser ke offline data ko Cloud database par push karna chahte hain? Isse aapka kal ka data wapas aa jayega aur Cloud database par save ho jayega.")) {
+    return;
+  }
+  try {
+    const parsed = JSON.parse(localData);
+    state = parsed;
+    if (!state.students) state.students = [];
+    if (!state.seats) state.seats = { total: 150, allotments: {} };
+    saveState();
+    alert("Data successfully imported from browser to Cloud! Page reload hoga.");
+    location.reload();
+  } catch (e) {
+    alert("Error parsing local data: " + e.message);
+  }
+}
+
+function renderStudentHome() {
+  const profileDiv = document.getElementById("studentProfileCard");
+  const alertsDiv = document.getElementById("studentAlerts");
+  const quickCardsDiv = document.getElementById("studentQuickCards");
+
+  const initials = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+  const expStatus = getExpiryStatus(currentUser.validUpto);
+  let statusChipClass = "";
+  let statusText = "Active Status";
+  if (expStatus === 'expired') {
+    statusChipClass = "expired";
+    statusText = "Expired Subscription";
+  } else if (expStatus === 'soon') {
+    statusChipClass = "soon";
+    statusText = "Subscription Expiring Soon";
+  }
+
+  const avatarContent = currentUser.photo ? 
+    `<img src="${currentUser.photo}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` : 
+    initials;
+
+  profileDiv.innerHTML = `
+    <div class="student-avatar" id="studentAvatarContainer" onclick="document.getElementById('studentPhotoInput').click()" style="cursor:pointer; position:relative; overflow:hidden;" title="Click to upload profile photo">
+      ${avatarContent}
+      <div style="position:absolute; bottom:0; inset-inline:0; background:rgba(0,0,0,0.5); color:#fff; font-size:9px; text-align:center; padding:2px 0;">EDIT</div>
+    </div>
+    <input type="file" id="studentPhotoInput" accept="image/*" style="display:none;" onchange="uploadStudentPhoto(event)">
+    <div class="student-info" style="flex:1;">
+      <h2>${currentUser.name}</h2>
+      <p>Student ID: <strong>${currentUser.id}</strong> · Mobile: ${currentUser.mobile}</p>
+      <div class="student-meta">
+        <span class="meta-chip">Join Date: ${currentUser.joinDate}</span>
+        <span class="meta-chip">Valid Upto: ${currentUser.validUpto}</span>
+        <span class="meta-chip ${statusChipClass}">${statusText}</span>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button class="btn-primary" style="background:var(--gold); color:#000; box-shadow:none; padding:8px 16px; font-size:12px;" onclick="openIdModal('${currentUser.id}')">💳 View ID Card</button>
+      <button class="btn-secondary" style="padding:7px 16px; font-size:12px;" onclick="studentChangePasswordPrompt()">🔑 Change Password</button>
+    </div>
+  `;
+
+  alertsDiv.innerHTML = "";
+  if (expStatus === 'expired') {
+    alertsDiv.innerHTML = `
+      <div class="alert-banner">
+        <div style="font-size:24px;">🔴</div>
+        <div style="flex:1;">
+          <strong style="color:var(--red);">Access Blocked / Subscription Expired:</strong> 
+          Apka subscription expired ho chuka hai (${currentUser.validUpto}). Please renew now to continue using library services.
+        </div>
+        <button class="btn-primary btn-sm btn-delete" style="width:auto;" onclick="gotoSection('studentPay')">Pay Subscription Fee</button>
+      </div>
+    `;
+  } else if (expStatus === 'soon') {
+    const today = new Date();
+    const validDate = new Date(currentUser.validUpto);
+    const diffDays = Math.ceil((validDate - today) / (1000 * 60 * 60 * 24));
+
+    alertsDiv.innerHTML = `
+      <div class="alert-banner warn">
+        <div style="font-size:24px;">⚠️</div>
+        <div style="flex:1;">
+          <strong style="color:#b45309;">Subscription Expiring Soon:</strong> 
+          Apki subscription agle ${diffDays} din mein khatam hone wali hai (${currentUser.validUpto}). Renuwal payment pehle hi jama kar sakte hain.
+        </div>
+        <button class="btn-primary btn-sm" style="width:auto; border-color:#d97706; background:#fef3c7; color:#b45309;" onclick="gotoSection('studentPay')">Pay Now</button>
+      </div>
+    `;
+  }
+
+  const seatStatusText = currentUser.seat ? `Seat No. ${getSeatLabel(currentUser.seat)}` : "No Seat Allotted";
+  const seatDesc = currentUser.seat ? "Your reserved study desk" : "Contact admin to get a seat allotted";
+
+  let lastPaymentText = "No Payment Logs";
+  let lastPaymentDesc = "Please verify your subscription";
+  if (currentUser.payments && currentUser.payments.length > 0) {
+    const lastP = currentUser.payments[currentUser.payments.length - 1];
+    lastPaymentText = `${lastP.month} ${lastP.year}`;
+    lastPaymentDesc = `Rs. ${lastP.amount} (${lastP.status})`;
+  }
+
+  const today = new Date();
+  const validDate = new Date(currentUser.validUpto);
+  const diffTime = validDate - today;
+  const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  const daysText = daysLeft > 0 ? `${daysLeft} Days Left` : "Expired";
+
+  quickCardsDiv.innerHTML = `
+    <div class="card" style="margin-bottom:0;">
+      <h3>🪑 Seat Status</h3>
+      <p style="font-size:18px; font-weight:800; color:var(--blue); margin:6px 0 2px;">${seatStatusText}</p>
+      <p style="font-size:12px; color:var(--muted);">${seatDesc}</p>
+      <button class="btn-secondary" style="font-size:11px; padding:6px 10px; margin-top:10px; width:100%;" onclick="gotoSection('studentSeat')">View Library Seat Map</button>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <h3>📅 Subscription Validity</h3>
+      <p style="font-size:18px; font-weight:800; color:var(--blue); margin:6px 0 2px;">${daysText}</p>
+      <p style="font-size:12px; color:var(--muted);">Expires on: ${currentUser.validUpto}</p>
+      <button class="btn-secondary" style="font-size:11px; padding:6px 10px; margin-top:10px; width:100%;" onclick="gotoSection('studentPay')">Renew Subscription</button>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <h3>💰 Last Recorded Payment</h3>
+      <p style="font-size:18px; font-weight:800; color:var(--blue); margin:6px 0 2px;">${lastPaymentText}</p>
+      <p style="font-size:12px; color:var(--muted);">${lastPaymentDesc}</p>
+      <button class="btn-secondary" style="font-size:11px; padding:6px 10px; margin-top:10px; width:100%;" onclick="gotoSection('studentFees')">Check Fee History</button>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <h3>📞 Nexus Support</h3>
+      <p style="font-size:16px; font-weight:800; color:var(--blue); margin:6px 0 2px;">Owner: Vivek Raut</p>
+      <p style="font-size:12px; color:var(--muted);">Contact: 8294969292 / 8102477283</p>
+      <div style="font-size:9px; color:var(--muted); margin-top:14px; text-transform:uppercase; font-weight:bold; letter-spacing:0.5px;">Santhal Laghla More, Near Anupurna Hardware</div>
+    </div>
+  `;
+}
+
+function uploadStudentPhoto(event) {
+  const file = event.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const photoData = e.target.result;
+      
+      currentUser.photo = photoData;
+      
+      const student = state.students.find(s => s.id === currentUser.id);
+      if (student) {
+        student.photo = photoData;
+      }
+      
+      saveState();
+      showToast("Profile photo updated successfully!", "success");
+      renderStudentHome();
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function studentChangePasswordPrompt() {
+  const newPass = prompt("Enter new password for your account:", currentUser.password);
+  if (newPass === null) return;
+  const trimmed = newPass.trim();
+  if (trimmed.length < 4) {
+    alert("Password must be at least 4 characters long.");
+    return;
+  }
+
+  currentUser.password = trimmed;
+  saveState();
+  showToast("Your password has been changed successfully!", "success");
+}
+
+function renderStudentSeatSection() {
+  const content = document.getElementById("studentSeatContent");
+  const seatNum = currentUser.seat;
+
+  if (seatNum) {
+    content.innerHTML = `
+      <div style="display:flex; align-items:center; gap:16px; background:#f0fdf4; border:2px solid #bbf7d0; padding:16px; border-radius:12px;">
+        <div style="font-size:40px;">🪑</div>
+        <div>
+          <h4 style="font-size:16px; font-weight:800; color:#15803d;">Your Desk: Seat ${getSeatLabel(seatNum)}</h4>
+          <p style="font-size:12px; color:#166534; margin-top:3px;">Your seat is successfully allotted and reserved. Happy self-study point learning!</p>
+        </div>
+      </div>
+    `;
+  } else {
+    content.innerHTML = `
+      <div style="display:flex; align-items:center; gap:16px; background:#fff7ed; border:2px solid #fed7aa; padding:16px; border-radius:12px;">
+        <div style="font-size:40px;">⚠️</div>
+        <div>
+          <h4 style="font-size:16px; font-weight:800; color:#c2410c;">No Seat Allotted</h4>
+          <p style="font-size:12px; color:#c2410c; margin-top:3px;">Aapka seat abhi allot nahi hua hai. Apne preferred seat allot karwane ke liye desk admin se sampark karein.</p>
+        </div>
+      </div>
+    `;
+  }
+
+  const mapDiv = document.getElementById("studentSeatMap");
+  mapDiv.innerHTML = "";
+  mapDiv.className = "seat-grid";
+
+  for (let i = 1; i <= state.seats.total; i++) {
+    const seatNumStr = String(i);
+    const occupantId = state.seats.allotments[seatNumStr];
+    const occupant = occupantId ? state.students.find(s => s.id === occupantId) : null;
+
+    const btn = document.createElement("button");
+    btn.className = "seat-btn";
+
+    if (seatNum === i) {
+      btn.classList.add("seat-mine");
+    } else if (occupant) {
+      const shiftClass = occupant.shift === "Full" ? "seat-taken-full" : "seat-taken-half";
+      btn.classList.add(shiftClass);
+    } else {
+      btn.classList.add("seat-free");
+    }
+
+    let label = `<div class="seat-num">${getSeatLabel(i)}</div>`;
+    if (occupant) {
+      if (seatNum === i) {
+        label += `<div class="seat-name">Your Seat</div>`;
+      } else {
+        label += `<div class="seat-name">${occupant.shift} Shift</div>`;
+      }
+    } else {
+      label += `<div class="seat-name">Free</div>`;
+    }
+    btn.innerHTML = label;
+    mapDiv.appendChild(btn);
+  }
+}
+
+function renderStudentFees() {
+  const yearFilter = parseInt(document.getElementById("studentFeeYear").value);
+  const container = document.getElementById("studentFeeContent");
+  container.innerHTML = "";
+
+  const payments = currentUser.payments ? 
+    currentUser.payments.filter(p => p.year === yearFilter) : 
+    [];
+
+  if (payments.length === 0) {
+    container.innerHTML = `<div class="empty-state">No payment records found for the year ${yearFilter}.</div>`;
+    return;
+  }
+
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th>Month / Year</th>
+          <th>Amount</th>
+          <th>Date Recorded</th>
+          <th>Status</th>
+          <th>Attachment</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  payments.forEach((p, idx) => {
+    let statusBadge = "";
+    if (p.status === "Paid") {
+      statusBadge = `<span class="badge fee-paid">Paid</span>`;
+    } else if (p.status === "Pending Verification") {
+      statusBadge = `<span class="badge" style="background:#f3e8ff; color:#6d28d9; border:1px solid #c4b5fd;">Pending Verification</span>`;
+    } else {
+      statusBadge = `<span class="badge fee-pending">${p.status}</span>`;
+    }
+
+    let actionBtn = "";
+    if (p.screenshot) {
+      actionBtn = `<button class="btn-sm btn-edit" onclick="viewScreenshot('${currentUser.id}', ${currentUser.payments.indexOf(p)})">👁️ View Screenshot</button>`;
+    } else {
+      actionBtn = `<span style="color:var(--muted); font-size:11px;">No attachment</span>`;
+    }
+
+    html += `
+      <tr>
+        <td><strong>${p.month} ${p.year}</strong></td>
+        <td>Rs. ${p.amount}</td>
+        <td>${p.date}</td>
+        <td>${statusBadge}</td>
+        <td>${actionBtn}</td>
+      </tr>
+    `;
+  });
+
+  html += `
+      </tbody>
+    </table>
+  `;
+  container.innerHTML = html;
+}
+
+let studentUploadScreenshotData = "";
+
+function renderStudentPaySection() {
+  const settings = state.paymentSettings;
+  document.getElementById("studentPrimaryUpiText").innerText = settings.upiId || "8294969292-2@ybl";
+
+  const qrBox = document.getElementById("studentQrBox");
+  qrBox.innerHTML = "";
+
+  const feeAmt = currentUser.shift === 'Half' ? 500 : 700;
+
+  const src = settings.customQrImage || "merchant_qr.jpg";
+  qrBox.innerHTML = `<img src="${src}" style="max-width:140px; max-height:180px; object-fit:contain; border-radius:8px;" onerror="this.onerror=null; this.src='https://placehold.co/140x180?text=Merchant+QR';">`;
+
+  document.getElementById("studentFeeInfo").innerHTML = `
+    Plan: <strong>${currentUser.shift} Shift</strong> · Monthly Subscription Fee: <strong style="font-size:15px; color:#1e3a8a;">Rs. ${feeAmt}</strong><br>
+    Scan the QR or click below to launch UPI apps directly.
+  `;
+
+  const today = new Date();
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  document.getElementById("sPayMonth").value = months[today.getMonth()];
+  document.getElementById("sPayYear").value = today.getFullYear();
+  document.getElementById("sPayFile").value = "";
+  document.getElementById("sPayShotPreview").innerHTML = "";
+  document.getElementById("sPayUploadText").style.display = "block";
+  studentUploadScreenshotData = "";
+}
+
+function payDirectMobileUPI() {
+  const settings = state.paymentSettings;
+  const feeAmt = currentUser.shift === 'Half' ? 500 : 700;
+  const upiUrl = `upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=${encodeURIComponent("Nexus Library")}&am=${feeAmt}&cu=INR&tn=${encodeURIComponent(currentUser.name + " " + currentUser.id + " Fees")}`;
+  window.location.href = upiUrl;
+}
+
+async function downloadPaymentQR() {
+  const settings = state.paymentSettings;
+  const src = settings.customQrImage || "merchant_qr.jpg";
+  
+  try {
+    // If it's a base64 Data URL, download it directly
+    if (src.startsWith("data:")) {
+      const link = document.createElement("a");
+      link.href = src;
+      link.download = "nexus_library_payment_qr.jpg";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
+    }
+    
+    // For relative URLs, fetch and convert to Blob to force download
+    const response = await fetch(src);
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = "nexus_library_payment_qr.jpg";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(blobUrl);
+  } catch (e) {
+    // Fallback for file:/// protocol or CORS sandbox restrictions: open in new tab
+    window.open(src, "_blank");
+  }
+}
+
+function copyUpiText(type) {
+  const settings = state.paymentSettings;
+  const textToCopy = type === 'Primary' ? settings.upiId : settings.upiIdSecondary;
+  
+  navigator.clipboard.writeText(textToCopy).then(() => {
+    showToast(`${type} UPI ID copied to clipboard!`, "success");
+  }).catch(err => {
+    const textArea = document.createElement("textarea");
+    textArea.value = textToCopy;
+    document.body.appendChild(textArea);
+    textArea.select();
+    try {
+      document.execCommand('copy');
+      showToast(`${type} UPI ID copied!`, "success");
+    } catch (e) {
+      alert("Failed to copy UPI ID. Please copy manually: " + textToCopy);
+    }
+    document.body.removeChild(textArea);
+  });
+}
+
+function showSPayShot(event) {
+  const file = event.target.files[0];
+  const preview = document.getElementById("sPayShotPreview");
+  const uploadText = document.getElementById("sPayUploadText");
+
+  preview.innerHTML = "";
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      studentUploadScreenshotData = e.target.result;
+      preview.innerHTML = `<img src="${studentUploadScreenshotData}" style="max-width:100%;max-height:150px;border-radius:10px;border:2px solid var(--border);">`;
+      uploadText.style.display = "none";
+    };
+    reader.readAsDataURL(file);
+  } else {
+    studentUploadScreenshotData = "";
+    uploadText.style.display = "block";
+  }
+}
+
+function studentSubmitPayment() {
+  const month = document.getElementById("sPayMonth").value;
+  const year = parseInt(document.getElementById("sPayYear").value);
+  const feeAmt = currentUser.shift === 'Half' ? 500 : 700;
+
+  if (!month || isNaN(year)) {
+    alert("Please fill month and year details.");
+    return;
+  }
+
+  if (!studentUploadScreenshotData) {
+    alert("Please upload a payment proof screenshot before submitting.");
+    return;
+  }
+
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  if (!currentUser.payments) currentUser.payments = [];
+  currentUser.payments.push({
+    month: month,
+    year: year,
+    amount: feeAmt,
+    date: todayStr,
+    status: "Pending Verification",
+    screenshot: studentUploadScreenshotData
+  });
+
+  saveState();
+  showToast("Payment proof uploaded successfully. Waiting for admin approval!", "success");
+
+  renderStudentPaySection();
+}
+</script>
+</body>
+</html>
