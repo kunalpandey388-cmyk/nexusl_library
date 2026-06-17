@@ -339,9 +339,10 @@ tbody td{padding:10px 12px;font-size:12px;}
           <div class="form-group">
             <label>Shift *</label>
             <select id="sRegShift">
-              <option value="Half">Half Shift (Rs. 500/mo)</option>
-              <option value="Full">Full Shift (Rs. 700/mo)</option>
-            </select>
+                <option value="Full">Full Shift (Rs. 700/mo)</option>
+                <option value="Morning">Morning Shift (Half - Rs. 500/mo)</option>
+                <option value="Evening">Evening Shift (Half - Rs. 500/mo)</option>
+              </select>
           </div>
           <div class="form-group"><label>Join Date *</label><input id="sRegJoinDate" type="date"></div>
           <div class="form-group"><label>Valid Upto *</label><input id="sRegValidUpto" type="date"></div>
@@ -378,7 +379,11 @@ tbody td{padding:10px 12px;font-size:12px;}
       <div class="form-group"><label>Father's Name</label><input id="edit-father" type="text"></div>
       <div class="form-group"><label>Mobile</label><input id="edit-mobile" type="tel"></div>
       <div class="form-group"><label>Shift</label>
-        <select id="edit-shift"><option value="Half">Half Shift - Rs.500</option><option value="Full">Full Shift - Rs.700</option></select>
+        <select id="edit-shift">
+                  <option value="Full">Full Shift - Rs.700</option>
+                  <option value="Morning">Morning Shift (Half) - Rs.500</option>
+                  <option value="Evening">Evening Shift (Half) - Rs.500</option>
+                </select>
       </div>
       <div class="form-group"><label>Fee Status</label>
         <select id="edit-fee"><option value="Paid">Paid</option><option value="Pending">Pending</option></select>
@@ -496,9 +501,10 @@ tbody td{padding:10px 12px;font-size:12px;}
         <div class="form-group"><label>Alt. Mobile</label><input id="reg-alt" type="tel" placeholder="Optional"></div>
         <div class="form-group"><label>Shift *</label>
           <select id="reg-shift" onchange="updateFees()">
-            <option value="Half">Half Shift - Rs.500/month</option>
-            <option value="Full">Full Shift - Rs.700/month</option>
-          </select>
+                  <option value="Full">Full Shift - Rs.700/month</option>
+                  <option value="Morning">Morning Shift (Half) - Rs.500/month</option>
+                  <option value="Evening">Evening Shift (Half) - Rs.500/month</option>
+                </select>
         </div>
         <div class="form-group"><label>Join Date *</label><input id="reg-join" type="date"></div>
         <div class="form-group"><label>Valid Upto *</label><input id="reg-valid" type="date"></div>
@@ -539,7 +545,7 @@ tbody td{padding:10px 12px;font-size:12px;}
         <h2>&#128101; All Students</h2>
         <div class="search-bar">
           <input type="text" id="searchInput" placeholder="&#128269; Name / ID / Mobile" oninput="renderStudentsTable()">
-          <select id="filterShift" onchange="renderStudentsTable()"><option value="">All Shifts</option><option value="Half">Half</option><option value="Full">Full</option></select>
+          <select id="filterShift" onchange="renderStudentsTable()"><option value="">All Shifts</option><option value="Full">Full</option><option value="Morning">Morning</option><option value="Evening">Evening</option><option value="Half">Half (Legacy)</option></select>
           <select id="filterFee" onchange="renderStudentsTable()"><option value="">All Fee</option><option value="Paid">Paid</option><option value="Pending">Pending</option></select>
           <select id="filterExpiry" onchange="renderStudentsTable()">
             <option value="">All Status</option>
@@ -568,11 +574,19 @@ tbody td{padding:10px 12px;font-size:12px;}
           <button class="btn-primary" style="width:auto;padding:7px 14px;font-size:12px;" onclick="updateTotalSeats()">Update</button>
         </div>
       </div>
-      <div style="margin-bottom:14px;">
+      <div style="margin-bottom:14px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <select id="seatStudentFilter" style="padding:9px 14px;border:2px solid var(--border);border-radius:10px;font-size:13px;min-width:220px;">
           <option value="">-- Select Student to Allot Seat --</option>
         </select>
-        <button class="btn-purple" style="margin-left:8px;" onclick="openSeatAllotModal()">&#128218; Allot / Change Seat</button>
+        <button class="btn-purple" onclick="openSeatAllotModal()">&#128218; Allot / Change Seat</button>
+        
+        <span style="font-size:13px; font-weight:600; margin-left:16px;">Filter Seat Map:</span>
+        <select id="seatStatusFilter" onchange="renderSeatMap()" style="padding:9px 14px;border:2px solid var(--border);border-radius:10px;font-size:13px;min-width:200px;">
+          <option value="">All Seats (Default)</option>
+          <option value="free">Completely Free Seats</option>
+          <option value="morning_free">Morning Free (Evening Occupied)</option>
+          <option value="evening_free">Evening Free (Morning Occupied)</option>
+        </select>
       </div>
       <div id="adminSeatMap"></div>
     </div>
@@ -835,25 +849,89 @@ const WEB3FORMS_ACCESS_KEY = "YOUR_WEB3FORMS_ACCESS_KEY"; // Web3Forms.com acces
 
 // Helper to convert 1-150 numbers to A1-A12, B1-B11, etc.
 function getSeatLabel(n) {
-  n = parseInt(n);
-  if (isNaN(n) || n <= 0) return "";
+  if (!n) return "None";
+  let suffix = "";
+  let seatNum = n;
+  if (typeof n === 'string') {
+    if (n.includes("-morning")) {
+      suffix = " (Morning)";
+      seatNum = parseInt(n);
+    } else if (n.includes("-evening")) {
+      suffix = " (Evening)";
+      seatNum = parseInt(n);
+    } else {
+      seatNum = parseInt(n);
+    }
+  } else {
+    seatNum = parseInt(n);
+  }
   
-  // Custom seat counts per row: Row A (12), Row B (11), Row C (11), Row D (12), and others (11 each)
   const rowSizes = [12, 11, 11, 12, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11]; 
   const rowLetters = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"];
   
   let currentSum = 0;
   for (let i = 0; i < rowSizes.length; i++) {
     const size = rowSizes[i];
-    if (n <= currentSum + size) {
-      const col = n - currentSum;
+    if (seatNum <= currentSum + size) {
+      const col = seatNum - currentSum;
       const letter = rowLetters[i] || ("Z" + (i - rowLetters.length + 1));
-      return letter + col;
+      return letter + col + suffix;
     }
     currentSum += size;
   }
-  return "S" + n;
+  return "S" + seatNum + suffix;
 }
+
+function getSeatStatus(i, currentStudentId) {
+  const seatNum = String(i);
+  const fullId = state.seats.allotments[seatNum];
+  const morningId = state.seats.allotments[seatNum + "-morning"];
+  const eveningId = state.seats.allotments[seatNum + "-evening"];
+  
+  const fullOccupant = fullId ? state.students.find(s => s.id === fullId) : null;
+  const morningOccupant = morningId ? state.students.find(s => s.id === morningId) : null;
+  const eveningOccupant = eveningId ? state.students.find(s => s.id === eveningId) : null;
+  
+  const isMine = (fullId && fullId === currentStudentId) ||
+                 (morningId && morningId === currentStudentId) ||
+                 (eveningId && eveningId === currentStudentId);
+                 
+  return {
+    full: fullOccupant,
+    morning: morningOccupant,
+    evening: eveningOccupant,
+    isMine: isMine,
+    isFullyOccupied: !!(fullOccupant || (morningOccupant && eveningOccupant)),
+    isPartiallyOccupied: !!((morningOccupant && !eveningOccupant) || (!morningOccupant && eveningOccupant))
+  };
+}
+
+function checkSeatAvailability(i, shift, currentStudentId) {
+  const seatNum = String(i);
+  const fullId = state.seats.allotments[seatNum];
+  const morningId = state.seats.allotments[seatNum + "-morning"];
+  const eveningId = state.seats.allotments[seatNum + "-evening"];
+  
+  const hasFull = fullId && fullId !== currentStudentId;
+  const hasMorning = morningId && morningId !== currentStudentId;
+  const hasEvening = eveningId && eveningId !== currentStudentId;
+  
+  if (shift === "Full") {
+    if (hasFull || hasMorning || hasEvening) {
+      return { available: false, reason: "Full shift ke liye seat poori tarah khali honi chahiye. Is seat par pehle se log allotted hain." };
+    }
+  } else if (shift === "Morning" || shift === "Half") {
+    if (hasFull || hasMorning) {
+      return { available: false, reason: "Is seat par pehle se Full shift ya Morning shift allotted hai." };
+    }
+  } else if (shift === "Evening") {
+    if (hasFull || hasEvening) {
+      return { available: false, reason: "Is seat par pehle se Full shift ya Evening shift allotted hai." };
+    }
+  }
+  return { available: true };
+}
+
 
 // Core State
 let state = {
@@ -1470,7 +1548,7 @@ function getExpiryStatus(validUptoStr) {
 
 function renderDashboard() {
   const total = state.students.length;
-  const half = state.students.filter(s => s.shift === "Half").length;
+  const half = state.students.filter(s => s.shift === "Half" || s.shift === "Morning" || s.shift === "Evening").length;
   const full = state.students.filter(s => s.shift === "Full").length;
 
   let totalFees = 0;
@@ -1630,7 +1708,7 @@ function quickPayFee(studentId) {
   
   if (confirm(`Mark subscription fees as PAID for ${student.name}? This will extend validity by 30 days.`)) {
     const todayStr = new Date().toISOString().split('T')[0];
-    const amount = student.shift === 'Half' ? 500 : 700;
+    const amount = student.shift === 'Full' ? 700 : 500;
     const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const currentMonth = months[new Date().getMonth()];
     const currentYear = new Date().getFullYear();
@@ -1785,7 +1863,7 @@ function registerStudent() {
 
   const nextId = generateNextStudentId();
   const regFee = 100;
-  const shiftFee = shift === 'Half' ? 500 : 700;
+  const shiftFee = shift === 'Full' ? 700 : 500;
   const total = regFee + shiftFee;
 
   const newStudent = {
@@ -2196,76 +2274,144 @@ function openSeatAllotModal(studentId = null) {
 
   const contentDiv = document.getElementById("seatModalContent");
   contentDiv.innerHTML = `
-    <p style="font-size:13px; margin-bottom:12px;">Allotting seat for: <strong>${student.name} (${student.id})</strong>. Click on any green seat to allot.</p>
+    <p style="font-size:13px; margin-bottom:12px;">Allotting seat for: <strong>${student.name} (${student.id})</strong> - Shift: <strong>${student.shift || 'Half'}</strong>.</p>
+    
+    <div style="margin-bottom:14px; display:flex; gap:8px; align-items:center;">
+      <span style="font-size:12px; font-weight:600;">Filter Seats:</span>
+      <select id="modalSeatStatusFilter" onchange="filterModalSeats()" style="padding:6px 12px; border:2px solid var(--border); border-radius:8px; font-size:12px;">
+        <option value="">All Seats (Default)</option>
+        <option value="free">Completely Free Seats</option>
+        <option value="morning_free">Morning Free (Evening Occupied)</option>
+        <option value="evening_free">Evening Free (Morning Occupied)</option>
+      </select>
+    </div>
+
     <div class="seat-grid" id="modalSeatGrid"></div>
   `;
 
   const gridDiv = document.getElementById("modalSeatGrid");
-  const selectedStudentSeat = student.seat;
 
   for (let i = 1; i <= state.seats.total; i++) {
-    const seatNum = String(i);
-    const occupantId = state.seats.allotments[seatNum];
-    const occupant = occupantId ? state.students.find(s => s.id === occupantId) : null;
-
+    const status = getSeatStatus(i, student.id);
     const btn = document.createElement("button");
     btn.className = "seat-btn";
+    btn.setAttribute("data-seat-idx", i);
 
-    if (selectedStudentSeat === i) {
+    // Set classes based on occupancy and current student's seat
+    if (status.isMine) {
       btn.classList.add("seat-mine");
-    } else if (occupant) {
-      const shiftClass = occupant.shift === "Full" ? "seat-taken-full" : "seat-taken-half";
-      btn.classList.add(shiftClass);
+    } else if (status.full) {
+      btn.classList.add("seat-taken-full");
+    } else if (status.morning && status.evening) {
+      btn.classList.add("seat-taken-full");
+    } else if (status.morning || status.evening) {
+      btn.classList.add("seat-taken-half");
     } else {
       btn.classList.add("seat-free");
     }
 
     let label = `<div class="seat-num">${getSeatLabel(i)}</div>`;
-    if (occupant) {
-      label += `<div class="seat-name">${occupant.name}</div>`;
+    if (status.full) {
+      label += `<div class="seat-name">${status.full.name}</div>`;
     } else {
-      label += `<div class="seat-name">Available</div>`;
+      let parts = [];
+      if (status.morning) parts.push(`M: ${status.morning.name.split(' ')[0]}`);
+      if (status.evening) parts.push(`E: ${status.evening.name.split(' ')[0]}`);
+      if (parts.length > 0) {
+        label += `<div class="seat-name" style="font-size:9px; line-height:1.1;">${parts.join('<br>')}</div>`;
+      } else {
+        label += `<div class="seat-name">Available</div>`;
+      }
     }
     btn.innerHTML = label;
 
     btn.onclick = () => {
-      if (occupant) {
-        if (occupant.id === student.id) {
-          if (confirm(`Release seat ${getSeatLabel(i)} for ${student.name}?`)) {
-            delete state.seats.allotments[String(i)];
-            student.seat = null;
-            saveState();
-            closeModal('seatModal');
-            showToast(`Released seat ${getSeatLabel(i)}`, "success");
-            if (document.getElementById("section-seats").classList.contains("active")) {
-              renderSeatManagement();
-            } else {
-              renderStudentsTable();
-            }
+      // Check if student clicks their own seat to release it
+      if (status.isMine) {
+        if (confirm(`Release seat ${getSeatLabel(i)} for ${student.name}?`)) {
+          if (student.seat) {
+            delete state.seats.allotments[String(student.seat)];
           }
-        } else {
-          alert(`Seat ${getSeatLabel(i)} is occupied by ${occupant.name}.`);
+          student.seat = null;
+          saveState();
+          closeModal('seatModal');
+          showToast(`Released seat ${getSeatLabel(i)}`, "success");
+          if (document.getElementById("section-seats").classList.contains("active")) {
+            renderSeatManagement();
+          } else {
+            renderStudentsTable();
+          }
         }
-      } else {
-        if (student.seat) {
-          delete state.seats.allotments[String(student.seat)];
-        }
-        state.seats.allotments[String(i)] = student.id;
+        return;
+      }
+
+      // Check seat availability for the student's shift
+      const studentShift = student.shift || "Half";
+      const avail = checkSeatAvailability(i, studentShift, student.id);
+      if (!avail.available) {
+        alert(avail.reason);
+        return;
+      }
+
+      // Allot seat
+      if (student.seat) {
+        delete state.seats.allotments[String(student.seat)];
+      }
+
+      const seatNumStr = String(i);
+      if (studentShift === "Full") {
+        state.seats.allotments[seatNumStr] = student.id;
         student.seat = i;
-        saveState();
-        closeModal('seatModal');
-        showToast(`Seat ${getSeatLabel(i)} allotted to ${student.name}`, "success");
-        if (document.getElementById("section-seats").classList.contains("active")) {
-          renderSeatManagement();
-        } else {
-          renderStudentsTable();
-        }
+      } else if (studentShift === "Morning" || studentShift === "Half") {
+        state.seats.allotments[seatNumStr + "-morning"] = student.id;
+        student.seat = seatNumStr + "-morning";
+      } else if (studentShift === "Evening") {
+        state.seats.allotments[seatNumStr + "-evening"] = student.id;
+        student.seat = seatNumStr + "-evening";
+      }
+
+      saveState();
+      closeModal('seatModal');
+      showToast(`Seat ${getSeatLabel(i)} allotted to ${student.name}`, "success");
+      if (document.getElementById("section-seats").classList.contains("active")) {
+        renderSeatManagement();
+      } else {
+        renderStudentsTable();
       }
     };
     gridDiv.appendChild(btn);
   }
 
   document.getElementById("seatModal").classList.add("open");
+}
+
+function filterModalSeats() {
+  const filterVal = document.getElementById("modalSeatStatusFilter").value;
+  const gridDiv = document.getElementById("modalSeatGrid");
+  const buttons = gridDiv.getElementsByClassName("seat-btn");
+  
+  for (let idx = 0; idx < buttons.length; idx++) {
+    const btn = buttons[idx];
+    const i = parseInt(btn.getAttribute("data-seat-idx"));
+    const status = getSeatStatus(i, seatAllotStudentId);
+    
+    let match = true;
+    if (filterVal === "free") {
+      match = (!status.full && !status.morning && !status.evening);
+    } else if (filterVal === "morning_free") {
+      match = (status.evening && !status.morning && !status.full);
+    } else if (filterVal === "evening_free") {
+      match = (status.morning && !status.evening && !status.full);
+    }
+    
+    if (match) {
+      btn.style.opacity = "1";
+      btn.style.pointerEvents = "auto";
+    } else {
+      btn.style.opacity = "0.15";
+      btn.style.pointerEvents = "none";
+    }
+  }
 }
 
 function renderSeatManagement() {
@@ -2289,86 +2435,181 @@ function renderSeatMap() {
 
   const selectedStudentId = document.getElementById("seatStudentFilter").value;
   const selectedStudent = state.students.find(s => s.id === selectedStudentId);
-  const selectedStudentSeat = selectedStudent ? selectedStudent.seat : null;
+  const filterVal = document.getElementById("seatStatusFilter") ? document.getElementById("seatStatusFilter").value : "";
 
   for (let i = 1; i <= state.seats.total; i++) {
-    const seatNum = String(i);
-    const occupantId = state.seats.allotments[seatNum];
-    const occupant = occupantId ? state.students.find(s => s.id === occupantId) : null;
-
+    const status = getSeatStatus(i, selectedStudentId);
     const btn = document.createElement("button");
     btn.className = "seat-btn";
 
-    if (selectedStudentSeat === i) {
+    if (status.isMine) {
       btn.classList.add("seat-mine");
-    } else if (occupant) {
-      const shiftClass = occupant.shift === "Full" ? "seat-taken-full" : "seat-taken-half";
-      btn.classList.add(shiftClass);
+    } else if (status.full) {
+      btn.classList.add("seat-taken-full");
+    } else if (status.morning && status.evening) {
+      btn.classList.add("seat-taken-full");
+    } else if (status.morning || status.evening) {
+      btn.classList.add("seat-taken-half");
     } else {
       btn.classList.add("seat-free");
     }
 
     let label = `<div class="seat-num">${getSeatLabel(i)}</div>`;
-    if (occupant) {
-      label += `<div class="seat-name">${occupant.name}</div>`;
-      btn.title = `Seat ${getSeatLabel(i)} - Allotted to: ${occupant.name} (${occupant.id})`;
+    if (status.full) {
+      label += `<div class="seat-name">${status.full.name}</div>`;
+      btn.title = `Seat ${getSeatLabel(i)} - Allotted to: ${status.full.name} (Full Shift)`;
     } else {
-      label += `<div class="seat-name">Available</div>`;
-      btn.title = `Seat ${getSeatLabel(i)} - Available`;
+      let parts = [];
+      let tooltips = [];
+      if (status.morning) {
+        parts.push(`M: ${status.morning.name.split(' ')[0]}`);
+        tooltips.push(`Morning: ${status.morning.name}`);
+      }
+      if (status.evening) {
+        parts.push(`E: ${status.evening.name.split(' ')[0]}`);
+        tooltips.push(`Evening: ${status.evening.name}`);
+      }
+      
+      if (parts.length > 0) {
+        label += `<div class="seat-name" style="font-size:9px; line-height:1.1;">${parts.join('<br>')}</div>`;
+        btn.title = `Seat ${getSeatLabel(i)} - ${tooltips.join(' | ')}`;
+      } else {
+        label += `<div class="seat-name">Available</div>`;
+        btn.title = `Seat ${getSeatLabel(i)} - Available`;
+      }
     }
     btn.innerHTML = label;
 
-    btn.onclick = () => handleSeatClick(i, occupant);
+    // Apply filtering
+    let match = true;
+    if (filterVal === "free") {
+      match = (!status.full && !status.morning && !status.evening);
+    } else if (filterVal === "morning_free") {
+      match = (status.evening && !status.morning && !status.full);
+    } else if (filterVal === "evening_free") {
+      match = (status.morning && !status.evening && !status.full);
+    }
+
+    if (match) {
+      btn.style.opacity = "1";
+      btn.style.pointerEvents = "auto";
+    } else {
+      btn.style.opacity = "0.15";
+      btn.style.pointerEvents = "none";
+    }
+
+    btn.onclick = () => handleSeatClick(i);
     mapDiv.appendChild(btn);
   }
 }
 
-function handleSeatClick(seatNum, occupant) {
+function handleSeatClick(i) {
   const selectedStudentId = document.getElementById("seatStudentFilter").value;
+  const seatNumStr = String(i);
   
+  const fullId = state.seats.allotments[seatNumStr];
+  const morningId = state.seats.allotments[seatNumStr + "-morning"];
+  const eveningId = state.seats.allotments[seatNumStr + "-evening"];
+  
+  const fullOccupant = fullId ? state.students.find(s => s.id === fullId) : null;
+  const mOccupant = morningId ? state.students.find(s => s.id === morningId) : null;
+  const eOccupant = eveningId ? state.students.find(s => s.id === eveningId) : null;
+
+  // Case A: No student selected in filter (Admin wants to RELEASE a seat)
   if (!selectedStudentId) {
-    if (occupant) {
-      if (confirm(`Seat ${getSeatLabel(seatNum)} is occupied by ${occupant.name} (${occupant.id}).\nDo you want to RELEASE this seat?`)) {
-        delete state.seats.allotments[String(seatNum)];
-        occupant.seat = null;
+    if (fullOccupant) {
+      if (confirm(`Seat ${getSeatLabel(i)} is occupied by ${fullOccupant.name} (Full Shift).\nDo you want to RELEASE this seat?`)) {
+        delete state.seats.allotments[seatNumStr];
+        fullOccupant.seat = null;
         saveState();
-        showToast(`Seat ${getSeatLabel(seatNum)} released successfully.`, "success");
+        showToast(`Seat ${getSeatLabel(i)} released successfully.`, "success");
+        renderSeatManagement();
+      }
+    } else if (mOccupant && eOccupant) {
+      const choice = prompt(`Seat ${getSeatLabel(i)} has two occupants:\n1. ${mOccupant.name} (Morning Shift)\n2. ${eOccupant.name} (Evening Shift)\n\nEnter '1' to release Morning shift, '2' to release Evening shift:`);
+      if (choice === '1') {
+        delete state.seats.allotments[seatNumStr + "-morning"];
+        mOccupant.seat = null;
+        saveState();
+        showToast("Morning shift released", "success");
+        renderSeatManagement();
+      } else if (choice === '2') {
+        delete state.seats.allotments[seatNumStr + "-evening"];
+        eOccupant.seat = null;
+        saveState();
+        showToast("Evening shift released", "success");
+        renderSeatManagement();
+      }
+    } else if (mOccupant) {
+      if (confirm(`Seat ${getSeatLabel(i)} Morning Shift is occupied by ${mOccupant.name}.\nDo you want to RELEASE it?`)) {
+        delete state.seats.allotments[seatNumStr + "-morning"];
+        mOccupant.seat = null;
+        saveState();
+        showToast("Morning shift released", "success");
+        renderSeatManagement();
+      }
+    } else if (eOccupant) {
+      if (confirm(`Seat ${getSeatLabel(i)} Evening Shift is occupied by ${eOccupant.name}.\nDo you want to RELEASE it?`)) {
+        delete state.seats.allotments[seatNumStr + "-evening"];
+        eOccupant.seat = null;
+        saveState();
+        showToast("Evening shift released", "success");
         renderSeatManagement();
       }
     } else {
-      alert(`Seat ${getSeatLabel(seatNum)} is available. Select a student from the dropdown to allot it.`);
+      alert(`Seat ${getSeatLabel(i)} is available. Select a student from the dropdown first to allot it.`);
     }
     return;
   }
 
+  // Case B: Student is selected in filter (Admin wants to ALLOT seat)
   const student = state.students.find(s => s.id === selectedStudentId);
   if (!student) return;
 
-  if (occupant) {
-    if (occupant.id === student.id) {
-      if (confirm(`Do you want to release Seat ${getSeatLabel(seatNum)} from ${student.name}?`)) {
-        delete state.seats.allotments[String(seatNum)];
-        student.seat = null;
-        saveState();
-        showToast(`Seat ${getSeatLabel(seatNum)} released.`, "success");
-        renderSeatManagement();
-      }
-      return;
-    }
+  const studentShift = student.shift || "Half";
 
-    alert(`Seat ${getSeatLabel(seatNum)} is already occupied by ${occupant.name}. Release it or select another seat.`);
+  // Check if student is already on this seat
+  const isMine = (student.seat === i || student.seat === seatNumStr || student.seat === seatNumStr + "-morning" || student.seat === seatNumStr + "-evening");
+  if (isMine) {
+    if (confirm(`Do you want to release Seat ${getSeatLabel(i)} from ${student.name}?`)) {
+      if (student.seat) {
+        delete state.seats.allotments[String(student.seat)];
+      }
+      student.seat = null;
+      saveState();
+      showToast(`Seat ${getSeatLabel(i)} released.`, "success");
+      document.getElementById("seatStudentFilter").value = "";
+      renderSeatManagement();
+    }
     return;
   }
 
+  // Check availability
+  const avail = checkSeatAvailability(i, studentShift, student.id);
+  if (!avail.available) {
+    alert(avail.reason);
+    return;
+  }
+
+  // Release old seat
   if (student.seat) {
     delete state.seats.allotments[String(student.seat)];
   }
 
-  state.seats.allotments[String(seatNum)] = student.id;
-  student.seat = seatNum;
-  
+  // Allot new seat
+  if (studentShift === "Full") {
+    state.seats.allotments[seatNumStr] = student.id;
+    student.seat = i;
+  } else if (studentShift === "Morning" || studentShift === "Half") {
+    state.seats.allotments[seatNumStr + "-morning"] = student.id;
+    student.seat = seatNumStr + "-morning";
+  } else if (studentShift === "Evening") {
+    state.seats.allotments[seatNumStr + "-evening"] = student.id;
+    student.seat = seatNumStr + "-evening";
+  }
+
   saveState();
-  showToast(`Seat ${getSeatLabel(seatNum)} allotted to ${student.name}!`, "success");
+  showToast(`Seat ${getSeatLabel(i)} allotted to ${student.name}!`, "success");
   
   document.getElementById("seatStudentFilter").value = "";
   renderSeatManagement();
@@ -2469,7 +2710,7 @@ function updatePayInfo() {
   const sId = document.getElementById("payStudent").value;
   const student = state.students.find(s => s.id === sId);
   if (student) {
-    const fee = student.shift === 'Half' ? 500 : 700;
+    const fee = student.shift === 'Full' ? 700 : 500;
     document.getElementById("payAmount").value = fee;
   } else {
     document.getElementById("payAmount").value = "";
@@ -2720,7 +2961,7 @@ function feeTrackRecordPay(studentId, month, year) {
   const student = state.students.find(s => s.id === studentId);
   if (!student) return;
 
-  const feeAmt = student.shift === 'Half' ? 500 : 700;
+  const feeAmt = student.shift === 'Full' ? 700 : 500;
 
   if (confirm(`Record payment of Rs. ${feeAmt} for ${student.name} for the month of ${month} ${year}?`)) {
     const todayStr = new Date().toISOString().split('T')[0];
@@ -3105,32 +3346,42 @@ function renderStudentSeatSection() {
   mapDiv.innerHTML = "";
   mapDiv.className = "seat-grid";
 
-  for (let i = 1; i <= state.seats.total; i++) {
-    const seatNumStr = String(i);
-    const occupantId = state.seats.allotments[seatNumStr];
-    const occupant = occupantId ? state.students.find(s => s.id === occupantId) : null;
+  const mySeatKey = currentUser.seat; // String or null
 
+  for (let i = 1; i <= state.seats.total; i++) {
+    const status = getSeatStatus(i, currentUser.id);
     const btn = document.createElement("button");
     btn.className = "seat-btn";
 
-    if (seatNum === i) {
+    if (status.isMine) {
       btn.classList.add("seat-mine");
-    } else if (occupant) {
-      const shiftClass = occupant.shift === "Full" ? "seat-taken-full" : "seat-taken-half";
-      btn.classList.add(shiftClass);
+    } else if (status.full) {
+      btn.classList.add("seat-taken-full");
+    } else if (status.morning && status.evening) {
+      btn.classList.add("seat-taken-full");
+    } else if (status.morning || status.evening) {
+      btn.classList.add("seat-taken-half");
     } else {
       btn.classList.add("seat-free");
     }
 
     let label = `<div class="seat-num">${getSeatLabel(i)}</div>`;
-    if (occupant) {
-      if (seatNum === i) {
-        label += `<div class="seat-name">Your Seat</div>`;
-      } else {
-        label += `<div class="seat-name">${occupant.shift} Shift</div>`;
-      }
+    if (status.isMine) {
+      label += `<div class="seat-name">Your Seat</div>`;
+    } else if (status.full) {
+      label += `<div class="seat-name">Full Shift</div>`;
     } else {
-      label += `<div class="seat-name">Free</div>`;
+      let parts = [];
+      if (status.morning) parts.push("Morning");
+      if (status.evening) parts.push("Evening");
+      
+      if (parts.length === 2) {
+        label += `<div class="seat-name">Full (M/E)</div>`;
+      } else if (parts.length === 1) {
+        label += `<div class="seat-name">${parts[0]}</div>`;
+      } else {
+        label += `<div class="seat-name">Free</div>`;
+      }
     }
     btn.innerHTML = label;
     mapDiv.appendChild(btn);
@@ -3209,7 +3460,7 @@ function renderStudentPaySection() {
   const qrBox = document.getElementById("studentQrBox");
   qrBox.innerHTML = "";
 
-  const feeAmt = currentUser.shift === 'Half' ? 500 : 700;
+  const feeAmt = currentUser.shift === 'Full' ? 700 : 500;
 
   const src = settings.customQrImage || "merchant_qr.jpg";
   qrBox.innerHTML = `<img src="${src}" style="max-width:140px; max-height:180px; object-fit:contain; border-radius:8px;" onerror="this.onerror=null; this.src='https://placehold.co/140x180?text=Merchant+QR';">`;
@@ -3231,7 +3482,7 @@ function renderStudentPaySection() {
 
 function payDirectMobileUPI() {
   const settings = state.paymentSettings;
-  const feeAmt = currentUser.shift === 'Half' ? 500 : 700;
+  const feeAmt = currentUser.shift === 'Full' ? 700 : 500;
   const upiUrl = `upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=${encodeURIComponent("Nexus Library")}&am=${feeAmt}&cu=INR&tn=${encodeURIComponent(currentUser.name + " " + currentUser.id + " Fees")}`;
   window.location.href = upiUrl;
 }
@@ -3314,7 +3565,7 @@ function showSPayShot(event) {
 function studentSubmitPayment() {
   const month = document.getElementById("sPayMonth").value;
   const year = parseInt(document.getElementById("sPayYear").value);
-  const feeAmt = currentUser.shift === 'Half' ? 500 : 700;
+  const feeAmt = currentUser.shift === 'Full' ? 700 : 500;
 
   if (!month || isNaN(year)) {
     alert("Please fill month and year details.");
